@@ -21,7 +21,7 @@ Add-BuildTask DotNetBuild @{
             $DllPath
         }
     }
-    Jobs    = "DotNetRestore", "GetVersion", "SonarQubeStart", {
+    Jobs    = "DotNetRestore", "GetVersion", {
         $Name = (Split-Path $dotnetSolution -LeafBase).ToLower()
         
         $local:options = @{
