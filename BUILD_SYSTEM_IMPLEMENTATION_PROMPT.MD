@@ -416,13 +416,25 @@ After:
 </Project>
 ```
 
-### Step 5: Mark Projects as Publishable or Packable
+### Step 5: Mark Projects as Publishable
 
-**Action:** Update .csproj files to explicitly declare their packaging/publishing intent.
+**Action:** Update .csproj files to explicitly declare their publishing intent.
 
 **Instructions:**
 
-1. **For projects that should be published** (web applications, services, executables):
+**IMPORTANT:** 
+- **Do NOT add `<IsPackable>true</IsPackable>` to any .csproj files.** There is no deterministic way to identify which projects should be packable. Developers must manually add `<IsPackable>true</IsPackable>` to library projects that need to be packed as NuGet packages **before** running this build system implementation.
+- Only add `<IsPublishable>True</IsPublishable>` to projects that need to be published as deployment artifacts.
+- Add `<IsTestProject>true</IsTestProject>` to all test projects.
+
+1. **For test projects:**
+   - Add `<IsTestProject>true</IsTestProject>` to the main `<PropertyGroup>`
+   - These are typically projects with:
+     - Names containing "Test", "Tests", or "Spec" (e.g., `Tests.LD.EPS.Common`, `LD.EPS.Core.Api.Tests`)
+     - References to test frameworks (xUnit, NUnit, MSTest, SpecFlow, etc.)
+     - Package references like `Microsoft.NET.Test.Sdk`, `xunit`, `NUnit`, `MSTest.TestFramework`
+
+2. **For projects that should be published** (web applications, services, executables):
    - Add `<IsPublishable>True</IsPublishable>` to the main `<PropertyGroup>`
    - These are typically projects with:
      - `<Project Sdk="Microsoft.NET.Sdk.Web">`
@@ -430,15 +442,13 @@ After:
      - Entry points (Program.cs with Main method)
      - Service hosts
 
-2. **For projects that should be packed as NuGet packages** (libraries, shared code):
-   - Add `<IsPackable>True</IsPackable>` to the main `<PropertyGroup>`
-   - These are typically projects with:
-     - `<Project Sdk="Microsoft.NET.Sdk">`
-     - Reusable library code
-     - No entry point
+3. **For projects that should not be published or tested** (libraries, internal utilities):
+   - No changes needed - the root `Directory.Build.props` sets both `IsPublishable` and `IsTestProject` to `False` by default
 
-3. **For projects that should not be published or packed** (test projects, internal utilities):
-   - No changes needed - the root `Directory.Build.props` sets both to `False` by default
+**Note on IsPackable:**
+- The root `Directory.Build.props` sets `<IsPackable>False</IsPackable>` by default for all projects
+- Developers must manually identify and mark library projects with `<IsPackable>true</IsPackable>` if they need to be packed as NuGet packages
+- This step does NOT handle `IsPackable` configuration
 
 **Example Changes:**
 
@@ -451,16 +461,6 @@ For a web service project (`LD.JV.BuilderAsync.Host.Messaging.csproj`):
     <UserSecretsId>2318815b-a78c-420b-80db-571a264a2cf9</UserSecretsId>
     <IsPublishable>True</IsPublishable>  <!-- ADD THIS LINE -->
     <DockerDefaultTargetOS>Linux</DockerDefaultTargetOS>
-</PropertyGroup>
-```
-
-For a library project (`LD.JV.PlatformEvent.Internal.csproj`):
-```xml
-<PropertyGroup>
-    <TargetFrameworks>net8.0;net9.0</TargetFrameworks>
-    <ImplicitUsings>enable</ImplicitUsings>
-    <Nullable>enable</Nullable>
-    <IsPackable>True</IsPackable>  <!-- ADD THIS LINE -->
 </PropertyGroup>
 ```
 
