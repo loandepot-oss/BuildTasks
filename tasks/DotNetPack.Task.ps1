@@ -33,10 +33,7 @@ Add-BuildTask DotNetPack @{
                 
                 if ($ExistingPkg) {
                     $ExistingPkg
-                } else {
-                    # Return a placeholder path so Outputs is not empty (file doesn't exist yet, so task will run)
-                    Join-Path $script:DotNetPackRoot "$ProjectName.nupkg"
-                }
+                } else { $BuildRoot }
             }
         }
     }

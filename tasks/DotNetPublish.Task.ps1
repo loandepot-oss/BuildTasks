@@ -29,10 +29,7 @@ Add-BuildTask DotNetPublish @{
                 
                 if ($ExistingPublish) {
                     $ExistingPublish.FullName
-                } else {
-                    # Return a placeholder path so Outputs is not empty (file doesn't exist yet, so task will run)
-                    $PublishedDll
-                }
+                } else { $BuildRoot }
             }
         }
     }

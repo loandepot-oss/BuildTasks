@@ -19,10 +19,7 @@ Add-BuildTask DotNetTest @{
         
         if ($TrxFiles) {
             $TrxFiles | Select-Object -ExpandProperty FullName
-        } else {
-            # Return a placeholder path so Outputs is not empty (file doesn't exist yet, so task will run)
-            Join-Path $TestResultsRoot "test-results.trx"
-        }
+        } else { $BuildRoot }
     }
     Jobs    = "DotNetBuild", {
         
