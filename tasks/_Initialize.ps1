@@ -227,15 +227,19 @@ Add-BuildTask Build @(
 Add-BuildTask Test @(
     # Depends on Build
     "DotNetTest"
-    )
+)
     
-
+    
 Add-BuildTask Pack @(
     # Dependencies include build, restore and version -- but not test
     "DotNetPack"
 )
-
+        
 # "DotNetPublish" is for websites, but needs testing
+Add-BuildTask Publish @(
+    # Depends on Build
+    "DotNetPublish"
+)
 # "DotNetPush" is only valid in CI
 
 # Allow a -Clean switch to add the "Clean" task on the front
