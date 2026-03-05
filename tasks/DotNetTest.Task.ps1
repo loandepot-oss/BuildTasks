@@ -41,7 +41,7 @@ Add-BuildTask DotNetTest @{
             dotnet coverage collect $Command --output "$TestResultsRoot/coverage/$Name.xml" --output-format xml
         } else {
             Write-Build Gray "dotnet test $dotnetSolution --no-build $(($options.GetEnumerator().ForEach({"-$($_.key) $($_.value)"})) -join ' ') -p:SolutionName=$dotnetSolutionName"
-            dotnet test $dotnetSolution --no-build @options "-p:SolutionName=$dotnetSolutionName"
+            dotnet test $dotnetSolution --no-build @options
         }
         
     }, "SonarQubeEnd", "DotNetTrx2JUnit"
