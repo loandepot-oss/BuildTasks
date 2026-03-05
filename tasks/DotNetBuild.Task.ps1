@@ -41,9 +41,9 @@ Add-BuildTask DotNetBuild @{
             "shared"
         }
         
-        Write-Build Gray "dotnet build $dotnetSolution --no-restore $(($options.GetEnumerator().ForEach({"-$($_.key) $($_.value)"})) -join ' ') -p:SolutionName=$SolutionName"
+        Write-Build Gray "dotnet build $dotnetSolution --no-restore $(($options.GetEnumerator().ForEach({"-$($_.key) $($_.value)"})) -join ' ')"
         # Invoke-BuildExec [-Command] ScriptBlock [[-ExitCode] Int32[]] [[-ErrorMessage] String] [-Echo] [-StdErr]
         
-        dotnet build $dotnetSolution --no-restore @options "-p:SolutionName=$SolutionName"
+        dotnet build $dotnetSolution --no-restore @options
     }
 }

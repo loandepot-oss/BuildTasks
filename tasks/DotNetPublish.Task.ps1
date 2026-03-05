@@ -59,8 +59,8 @@ Add-BuildTask DotNetPublish @{
         }
 
         Set-Location (Split-Path $dotnetSolution)
-        Write-Build Gray "dotnet publish $dotnetSolution --no-build --no-restore $(($options.GetEnumerator().ForEach({"-$($_.key) $($_.value)"})) -join ' ') -p:SolutionName=$dotNetSolutionName"
-        dotnet publish $dotnetSolution --no-build --no-restore @options "-p:SolutionName=$dotNetSolutionName"
+        Write-Build Gray "dotnet publish $dotnetSolution --no-build --no-restore $(($options.GetEnumerator().ForEach({"-$($_.key) $($_.value)"})) -join ' ')"
+        dotnet publish $dotnetSolution --no-build --no-restore @options
     },{
         if ($script:ProjectsToIgnore.Count -gt 0) {
             dotnet sln $dotnetSolution add $script:ProjectsToIgnore
