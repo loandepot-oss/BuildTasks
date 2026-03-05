@@ -14,8 +14,8 @@ Add-BuildTask DotNetTrx2JUnit @{
         }
     }
     Jobs    = {
-        process {
-            dotnet trx2junit $_
-        }
+        Get-ChildItem $TestResultsRoot/*.trx | ForEach-Object -ThrottleLimit ([Environment]::ProcessorCount - 1) -Parallel { 
+            dotnet trx2junit $_ | Select-String -Pattern "Converting\s'" 
+        } 
     }
 }
