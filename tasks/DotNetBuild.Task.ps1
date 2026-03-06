@@ -17,7 +17,15 @@ Add-BuildTask DotNetBuild @{
         # Return corresponding DLL files in OutputPath bin directory
         foreach ($Proj in $Projects) {
             $ProjectName = [IO.Path]::GetFileNameWithoutExtension($Proj)
-            $DllPath = Join-Path $script:OutputPath "bin/$ProjectName/$script:Configuration/$script:TargetFramework/$script:TargetRuntime/$ProjectName.dll"
+            
+            # linux edge case where csproj name does not match the dll name (case sensitivity)
+            $AssemblyName = $ProjectName
+            $Content = Get-Content $Proj -Raw -ErrorAction SilentlyContinue
+            if ($Content -match '<AssemblyName>([^<]+)</AssemblyName>') {
+                $AssemblyName = $Matches[1]
+            }
+            
+            $DllPath = Join-Path $script:OutputPath "bin/$ProjectName/$script:Configuration/$script:TargetFramework/$script:TargetRuntime/$AssemblyName.dll"
             $DllPath
         }
     }
@@ -32,13 +40,6 @@ Add-BuildTask DotNetBuild @{
             $options["p"] = "Version=$(${script:Version}.$Name.InformationalVersion)"
         } else {
             $options["p"] = "Version=$(${script:Version}.InformationalVersion)"
-        }
-        
-        # Pass SolutionName so Directory.Build.props can calculate correct paths (I think?)
-        $SolutionName = if ($dotnetSolution -match '\.sln') {
-            Split-Path $dotnetSolution -LeafBase
-        } else {
-            "shared"
         }
         
         Write-Build Gray "dotnet build $dotnetSolution --no-restore $(($options.GetEnumerator().ForEach({"-$($_.key) $($_.value)"})) -join ' ')"
