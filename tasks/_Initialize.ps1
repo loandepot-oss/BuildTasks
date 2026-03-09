@@ -122,7 +122,7 @@ $Script:TestResultsRoot = $script:TestResultsRoot ??
                             $Env:TEST_ROOT ?? # I set this for earthly
                             $Env:COMMON_TESTRESULTSDIRECTORY ?? # Azure
                             $Env:TEST_RESULTS_DIRECTORY ??
-                            $OutputPath  # Because this is what we _have_ been using
+                            (Join-Path $OutputPath testresults) 
 
 New-Item -Type Directory -Path $TestResultsRoot -Force | Out-Null
 Write-Verbose "  TestResultsRoot: $TestResultsRoot" -Verbose
@@ -187,9 +187,6 @@ if ($dotnetSolution -or $DotNetPublishRoot) {
 }
 #endregion
 
-
-
-
 ## The first task defined is the default task. Put the right values for your project type here...
 Add-BuildTask CI @(
     # In CI pipelines (or if you specify $Clean)
@@ -227,15 +224,19 @@ Add-BuildTask Build @(
 Add-BuildTask Test @(
     # Depends on Build
     "DotNetTest"
-    )
+)
     
-
+    
 Add-BuildTask Pack @(
     # Dependencies include build, restore and version -- but not test
     "DotNetPack"
 )
-
+        
 # "DotNetPublish" is for websites, but needs testing
+Add-BuildTask Publish @(
+    # Depends on Build
+    "DotNetPublish"
+)
 # "DotNetPush" is only valid in CI
 
 # Allow a -Clean switch to add the "Clean" task on the front
@@ -248,5 +249,3 @@ foreach ($taskfile in Get-ChildItem -Path $PSScriptRoot -Filter *.Task.ps1) {
     Write-Verbose "    $($taskfile.FullName)"
     . $taskfile.FullName
 }
-
-

@@ -28,7 +28,7 @@ Add-BuildTask DotNetRestore @{
             "shared"
         }
         
-        Write-Build Gray "dotnet restore $dotnetSolution $(($options.GetEnumerator().ForEach({"$($_.key) $($_.value)"})) -join ' ') -p:SolutionName=$SolutionName"
-        dotnet restore $dotnetSolution @options "-p:SolutionName=$SolutionName"
+        Write-Build Gray "dotnet restore $dotnetSolution $(($options.GetEnumerator().ForEach({"$($_.key) $($_.value)"})) -join ' ')"
+        dotnet restore $dotnetSolution @options
     }
 }
