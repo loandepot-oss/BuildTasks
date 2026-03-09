@@ -17,6 +17,7 @@ Add-BuildTask DotNetPublish @{
         }
     }
     Outputs = {
+        # TODO: This is rerunning every time. Need to figure out why.
         $Projects = $dotnetProjects | ForEach-Object { Join-Path (Split-Path $dotnetSolution) $_ }
         foreach ($Proj in $Projects) {
             $ProjectName = Split-Path $Proj -LeafBase

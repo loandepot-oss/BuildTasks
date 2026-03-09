@@ -11,7 +11,8 @@ Add-BuildTask DotNetBuild @{
                 Where-Object FullName -NotMatch "[\\/]obj[\\/]|[\\/]bin[\\/]"
         }
     }
-    Outputs = {        
+    Outputs = {    
+        # TODO: In harness this is rerunning every time. Need to figure out why.
         $Projects = $dotnetProjects | ForEach-Object { Join-Path (Split-Path $dotnetSolution) $_ }
         
         # Return corresponding DLL files in OutputPath bin directory
