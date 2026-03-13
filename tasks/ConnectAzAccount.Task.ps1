@@ -4,6 +4,7 @@ Add-BuildTask ConnectAzAccount @{
         Write-Build Yellow "No Azure context found. Connecting to Azure..."
 
         $token = Get-Content -Raw $env:AZURE_FEDERATED_TOKEN_FILE
+        Write-Build Gray "Token: $token"
         Connect-AzAccount `
             -ServicePrincipal `
             -Tenant       $env:AZURE_TENANT_ID `
