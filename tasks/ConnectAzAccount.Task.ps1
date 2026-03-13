@@ -3,7 +3,11 @@ Add-BuildTask ConnectAzAccount @{
     Jobs = {
             Write-Build Yellow "No Azure context found. Connecting to Azure..."
 
-            if ($env:AZURE_CLIENT_ID -and $env:AZURE_CLIENT_SECRET -and $env:AZURE_TENANT_ID) {
+            if ($env:AZURE_FEDERATED_TOKEN_FILE -and $env:AZURE_CLIENT_ID -and $env:AZURE_TENANT_ID) {
+                Write-Build Gray "Using workload identity federation (OIDC)"
+                $FederatedToken = Get-Content $env:AZURE_FEDERATED_TOKEN_FILE -Raw
+                Connect-AzAccount -ServicePrincipal -ApplicationId $env:AZURE_CLIENT_ID -TenantId $env:AZURE_TENANT_ID -FederatedToken $FederatedToken | Out-Null
+            } elseif ($env:AZURE_CLIENT_ID -and $env:AZURE_CLIENT_SECRET -and $env:AZURE_TENANT_ID) {
                 Write-Build Gray "Using service principal authentication from environment variables"
                 $SecurePassword = ConvertTo-SecureString $env:AZURE_CLIENT_SECRET -AsPlainText -Force
                 $Credential = New-Object System.Management.Automation.PSCredential($env:AZURE_CLIENT_ID, $SecurePassword)
