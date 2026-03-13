@@ -1,6 +1,6 @@
 Add-BuildTask HelmPushChart @{
     If   = ($script:HelmChartRoot)
-    Jobs = "PackHelmChart", "ConnectAzACR", {
+    Jobs = "HelmPackChart", "ConnectAzACR", {
         if ($BuildSystem -ne 'None' -and
             $BranchName -in "master", "main" -or
             $BranchName -like "release*" -or

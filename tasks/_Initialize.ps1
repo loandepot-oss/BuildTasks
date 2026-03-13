@@ -195,13 +195,15 @@ if ($HelmChartRoot) {
     $script:HelmChartRoot = $HelmChartRoot
     $script:ACRName = $script:ACRName ?? $ENV:ACR_URI ?? "crazusw2dvosl1"
     $script:ChartOutputRoot = Join-Path $Script:OutputPath "charts"
+    Write-Verbose "  HelmChartRoot: $script:HelmChartRoot" -Verbose
     Write-Verbose "  ACRName: $script:ACRName" -Verbose
     Write-Verbose "  ChartOutputRoot: $script:ChartOutputRoot" -Verbose
-    $script:HelmCharts = foreach ($chartFile in Get-ChildItem "$script:HelmChartRoot\*.[Vv]alues.yaml") {
+    $script:HelmCharts = foreach ($chartFile in Get-ChildItem -Path $script:HelmChartRoot -File -Recurse | Where-Object {$_.Name -ilike "*values.yaml"}) {
         @{
             Name      = $chartFile.Name -replace ".values.yaml$"
             FullName  = $chartFile.FullName
             Directory = $chartFile.FullName -replace ".values.yaml$"
+            DirectoryName = $chartFile.Directory.Name
         }
     }
     Write-Verbose "  HelmCharts: $(($script:HelmCharts).Count)" -Verbose
