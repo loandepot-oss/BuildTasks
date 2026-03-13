@@ -6,7 +6,8 @@ $script:InformationPreference = "Continue"
 $script:ErrorActionPreference = "Stop"
 $PSStyle.OutputRendering = "ANSI"
 # We're going to treat "DIAGNOSTIC" as "VERBOSE" + "DEBUG" and hope it rarely happens! ;)
-if ($ENV:AGENT_DIAGNOSTIC -eq 'True' -or $ENV:SYSTEM_DEBUG -eq 'True') { # TODO: What is the harness equivalent for the env var
+if ($ENV:AGENT_DIAGNOSTIC -eq 'True' -or $ENV:SYSTEM_DEBUG -eq 'True') {
+    # TODO: What is the harness equivalent for the env var
     $script:VerbosePreference = "Continue"
     $script:DebugPreference = "Continue"
 
@@ -119,17 +120,17 @@ Write-Verbose "  Output [$OutputPath]" -Verbose
 New-Item -Type Directory -Path $OutputPath -Force | Out-Null
 
 $Script:TestResultsRoot = $script:TestResultsRoot ??
-                            $Env:TEST_ROOT ?? # I set this for earthly
-                            $Env:COMMON_TESTRESULTSDIRECTORY ?? # Azure
-                            $Env:TEST_RESULTS_DIRECTORY ??
-                            (Join-Path $OutputPath testresults) 
+$Env:TEST_ROOT ?? # I set this for earthly
+$Env:COMMON_TESTRESULTSDIRECTORY ?? # Azure
+$Env:TEST_RESULTS_DIRECTORY ??
+(Join-Path $OutputPath testresults) 
 
 New-Item -Type Directory -Path $TestResultsRoot -Force | Out-Null
 Write-Verbose "  TestResultsRoot: $TestResultsRoot" -Verbose
 
 $Script:TempDirectory = @(Get-Content Env:AGENT_TEMPDIRECTORY, Env:COMMON_TESTRESULTSDIRECTORY, Env:TEMP, Env:TMP -ErrorAction Ignore) |
-                Where-Object { Test-Path $_ } |
-                Select-Object -First 1
+    Where-Object { Test-Path $_ } |
+    Select-Object -First 1
 
 # If you need to install additional tools, we use Install-GitHubRelease
 # Set the Tools hashtable to @{ exe = "org", "project" }
@@ -156,6 +157,8 @@ if ($dotnetSolution -or $DotNetPublishRoot) {
     $ENV:LDBUILD_TARGET_RUNTIME = $script:TargetRuntime
 
     Write-Verbose "  DotNetPublishRoot: $DotNetPublishRoot" -Verbose
+    Write-Verbose "  DotNetPackRoot: $DotNetPackRoot" -Verbose
+    Write-Verbose "  UniversalPacakgeRoot: $UniversalPacakgeRoot" -Verbose
 
     # Our projects are either:
     # - Just the name
@@ -166,7 +169,7 @@ if ($dotnetSolution -or $DotNetPublishRoot) {
     Write-Verbose "  Solution project: $dotnetSolution" -Verbose
     $script:dotnetProjects = @(dotnet sln $dotnetSolution list | Where-Object { $_ -like "*.*proj" })
     Write-Verbose "  DotNetProjects: $(($script:dotnetProjects).Count)" -Verbose
-    $script:dotnetTestProjects = @($script:dotnetProjects | Where-Object {$_ -like "*Test*.*proj"})
+    $script:dotnetTestProjects = @($script:dotnetProjects | Where-Object { $_ -like "*Test*.*proj" })
     Write-Verbose "  DotNetTestProjects: $(($script:dotnetTestProjects).Count)" -Verbose
     $script:dotnetOptions ??= @{}
 
@@ -184,6 +187,24 @@ if ($dotnetSolution -or $DotNetPublishRoot) {
     if (@($BuildTask)[-1] -eq "Clean") {
         $BuildTask = @("Clean", "DotNetClean")
     }
+}
+#endregion
+
+#region Helm task variables
+if ($HelmChartRoot) {
+    $script:HelmChartRoot = $HelmChartRoot
+    $script:ACRName = $script:ACRName ?? $ENV:ACR_URI ?? "crazusw2dvosl1"
+    $script:ChartOutputRoot = Join-Path $Script:OutputPath "charts"
+    Write-Verbose "  ACRName: $script:ACRName" -Verbose
+    Write-Verbose "  ChartOutputRoot: $script:ChartOutputRoot" -Verbose
+    $script:HelmCharts = foreach ($chartFile in Get-ChildItem "$script:HelmChartRoot\*.[Vv]alues.yaml") {
+        @{
+            Name      = $chartFile.Name -replace ".values.yaml$"
+            FullName  = $chartFile.FullName
+            Directory = $chartFile.FullName -replace ".values.yaml$"
+        }
+    }
+    Write-Verbose "  HelmCharts: $(($script:HelmCharts).Count)" -Verbose
 }
 #endregion
 

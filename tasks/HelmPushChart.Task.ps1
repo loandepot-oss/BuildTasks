@@ -1,0 +1,21 @@
+Add-BuildTask HelmPushChart @{
+    If   = ($script:HelmChartRoot)
+    Jobs = "PackHelmChart", "ConnectAzACR", {
+        if ($BuildSystem -ne 'None' -and
+            $BranchName -in "master", "main" -or
+            $BranchName -like "release*" -or
+            $BranchName -like "hotfix*") {
+
+            foreach ($Chart in $script:HelmCharts) {
+                $ChartToPush = Get-ChildItem (Join-Path $script:ChartOutputRoot $Chart.Name) -Filter *.tgz | Select-Object -Last 1
+                Write-Build Gray "helm push $($ChartToPush.FullName) oci://$($script:ACRName).azurecr.io/helm/$($ChartToPush.Name)"
+                Invoke-Native { helm push $ChartToPush.FullName "oci://$($script:ACRName).azurecr.io/helm" }
+            }
+
+        } else {
+            Write-Warning ("Skipping push: To push charts ensure that...`n" +
+                "`t* You are in a known build system (Current: $BuildSystem)`n" +
+                "`t* You are committing to the main or release or hotfix branch (Current: $BranchName) `n")
+        }
+    }
+}
