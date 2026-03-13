@@ -6,4 +6,5 @@
     LDEnvironments         = '[1.0.0,2.0)'
     yayaml                 = "0.*"
     "Az.ContainerRegistry" = "5.*"
+    "Az.Accounts" = "5.*"
 }
