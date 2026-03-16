@@ -141,7 +141,7 @@ $Script:TempDirectory = @(Get-Content Env:AGENT_TEMPDIRECTORY, Env:COMMON_TESTRE
 #   yq   = "mikefarah", "yq"
 #   flux = "fluxcd", "flux2"
 # }
-[PSCustomObject[]]$Script:GHTools = [PSCustomObject]@{} + ($Script:GHTools ?? [PSCustomObject]@{})
+$Script:GHTools = @([PSCustomObject]@{} + ($Script:GHTools ?? [PSCustomObject]@{}))
 
 $script:UniversalPacakgeRoot ??= Join-Path $script:OutputPath universal
 
@@ -209,9 +209,7 @@ if ($HelmChartRoot) {
         }
     })
     Write-Verbose "  HelmCharts: $(($script:HelmCharts).Count)" -Verbose
-    $script:GHTools += @(
-        [PSCustomObject]@{ Org="yannh"; Repo="kubeconform";  Tag="v0.7.0" }
-    )
+    $script:GHTools += [PSCustomObject]@{ Org="yannh"; Repo="kubeconform";  Tag="v0.7.0" }    
 }
 #endregion
 
