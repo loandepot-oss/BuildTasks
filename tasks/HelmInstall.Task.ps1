@@ -1,5 +1,5 @@
 Add-BuildTask HelmInstall @{
-    If   = ($script:HelmChartRoot)
+    If   = ($script:HelmChartRoot -and $script:BuildTask -ne "None")
     Jobs = {
         # Install Helm binary if not available (pipeline/Linux)
         if (-not (Get-Command helm -ErrorAction SilentlyContinue)) {
