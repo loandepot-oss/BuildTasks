@@ -61,10 +61,10 @@ $script:BranchName = if ($Env:BUILD_SOURCEBRANCHNAME) {
 }
 
 # In PR Builds you have a SourceBranch and a TargetBranch
-[bool]$script:IsPullRequest = $script:IsPullRequest ?? $Env:BUILD_REASON -eq "PullRequest"
-[long]$script:PullRequestId = $script:PullRequestId ?? $Env:SYSTEM_PULLREQUEST_PULLREQUESTID
-[string]$script:SourceBranch = $script:SourceBranch ?? $Env:SYSTEM_PULLREQUEST_SOURCEBRANCH ?? $Env:BUILD_SOURCEBRANCH ?? $script:BranchName
-[string]$script:TargetBranch = $script:TargetBranch ?? $ENV:SYSTEM_PULLREQUEST_TARGETBRANCH ?? $script:MainBranch
+[bool]$script:IsPullRequest = $script:IsPullRequest ?? ($Env:BUILD_REASON -eq "PullRequest" -or $Env:DRONE_BUILD_EVENT -eq "pull_request")
+[long]$script:PullRequestId = $script:PullRequestId ?? $Env:SYSTEM_PULLREQUEST_PULLREQUESTID ?? $Env:DRONE_PULL_REQUEST
+[string]$script:SourceBranch = $script:SourceBranch ?? $Env:SYSTEM_PULLREQUEST_SOURCEBRANCH ?? $Env:BUILD_SOURCEBRANCH ?? $Env:DRONE_SOURCE_BRANCH ?? $Env:CI_COMMIT_BRANCH ?? $script:BranchName
+[string]$script:TargetBranch = $script:TargetBranch ?? $ENV:SYSTEM_PULLREQUEST_TARGETBRANCH ?? $Env:DRONE_TARGET_BRANCH ?? $script:MainBranch
 # These SonarQube variables are settable from script or environment
 [string]$script:SonarProjectKey = $script:SonarProjectKey ?? $Env:SONARQUBE_PROJECTKEY ?? $Env:SONAR_PROJECTKEY
 [string]$script:SonarToken = $script:SonarToken ?? $Env:SONARQUBE_PAT ?? $Env:SONAR_TOKEN
@@ -72,9 +72,9 @@ $script:BranchName = if ($Env:BUILD_SOURCEBRANCHNAME) {
 # If the SonarProjectKey is set, we have to collect coverage
 [switch]$script:CollectCoverage = $script:CollectCoverage -or $script:SonarProjectKey
 
-[string]$script:ProductName = $script:ProductName ?? $Env:PRODUCT_NAME ?? $Env:PIPELINE_NAME ?? $script:SonarProjectKey
-[string]$script:PipelineId = $script:PipelineId ?? $Env:PIPELINE_ID ?? "local build"
-[string]$script:PipelineExecutionId = $script:PipelineExecutionId ?? $Env:PIPELINE_EXECUTION_ID ?? $Env:BUILD_ID ?? "0"
+[string]$script:ProductName = $script:ProductName ?? $Env:PRODUCT_NAME ?? $Env:PIPELINE_NAME ?? $Env:DRONE_REPO_NAME ?? $Env:CI_REPO ?? $script:SonarProjectKey
+[string]$script:PipelineId = $script:PipelineId ?? $Env:PIPELINE_ID ?? $Env:HARNESS_PIPELINE_ID ?? $Env:PLUGIN_PIPELINE ?? "local build"
+[string]$script:PipelineExecutionId = $script:PipelineExecutionId ?? $Env:PIPELINE_EXECUTION_ID ?? $Env:BUILD_ID ?? $Env:HARNESS_EXECUTION_ID ?? $Env:HARNESS_BUILD_ID ?? $Env:DRONE_BUILD_NUMBER ?? "0"
 
 # A little extra BuildEnvironment magic
 Set-BuildHeader { Write-Build 11 "Start Task: $($args[0])" }
@@ -133,6 +133,7 @@ Write-Verbose "  TestResultsRoot: $TestResultsRoot" -Verbose
 $Script:TempDirectory = @(Get-Content Env:AGENT_TEMPDIRECTORY, Env:COMMON_TESTRESULTSDIRECTORY, Env:TEMP, Env:TMP -ErrorAction Ignore) |
     Where-Object { Test-Path $_ } |
     Select-Object -First 1
+if (-not $Script:TempDirectory) { $Script:TempDirectory = if ($IsLinux) { "/tmp" } else { [System.IO.Path]::GetTempPath() } }
 
 # If you need to install additional tools, we use Install-GitHubRelease
 # Set the Tools hashtable to @{ exe = "org", "project" }
