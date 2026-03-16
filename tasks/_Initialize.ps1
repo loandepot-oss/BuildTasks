@@ -142,7 +142,7 @@ if (-not $Script:TempDirectory) { $Script:TempDirectory = if ($IsLinux) { "/tmp"
 #   yq   = "mikefarah", "yq"
 #   flux = "fluxcd", "flux2"
 # }
-[array]$Script:GHTools = @($Script:GHTools)
+[array]$Script:GHTools = @($Script:GHTools | Where-Object { $_ })
 
 $script:UniversalPacakgeRoot ??= Join-Path $script:OutputPath universal
 
