@@ -210,7 +210,11 @@ if ($HelmChartRoot) {
         }
     })
     Write-Verbose "  HelmCharts: $(($script:HelmCharts).Count)" -Verbose
-    $script:GHTools += [PSCustomObject]@{ Org="yannh"; Repo="kubeconform";  Tag="v0.7.0" }    
+    $script:GHTools += [PSCustomObject]@{ 
+        "kubeconform"= [PSCustomObject]@{
+            Org="yannh"; Repo="kubeconform";  Tag="v0.7.0"
+        }  
+    }    
 }
 #endregion
 
