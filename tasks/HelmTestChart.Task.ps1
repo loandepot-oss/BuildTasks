@@ -30,7 +30,7 @@ Add-BuildTask HelmTestChart @{
             }
             Write-Build Yellow "kubeconform template $($chart.FullName) --values $TestValues --generate-name"
             Invoke-Native {
-                kubeconform -strict -ignore-missing-schemas -schema-location default -schema-location 'https://raw.githubusercontent.com/datreeio/CRDs-catalog/main/{{.Group}}/{{.ResourceKind}}_{{.ResourceAPIVersion}}.json' "-verbose" -output pretty "$(Join-Path $script:ChartOutputRoot "$($chart.Name)-compiled.yaml")"
+                kubeconform -strict -ignore-missing-schemas -schema-location default -schema-location 'https://raw.githubusercontent.com/datreeio/CRDs-catalog/main/{{.Group}}/{{.ResourceKind}}_{{.ResourceAPIVersion}}.json' "-verbose" -output pretty "$(Join-Path $script:ChartOutputRoot "$($chart.DirectoryName)-compiled.yaml")"
             }
         }
     }
