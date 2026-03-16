@@ -5,6 +5,8 @@ $script:ErrorView = "DetailedView"
 $script:InformationPreference = "Continue"
 $script:ErrorActionPreference = "Stop"
 $PSStyle.OutputRendering = "ANSI"
+$script:BuildTasksDirectory = $PSScriptRoot
+$script:BuildTaskScriptsDirectory = Join-Path (Split-Path $PSScriptRoot) "scripts"
 # We're going to treat "DIAGNOSTIC" as "VERBOSE" + "DEBUG" and hope it rarely happens! ;)
 if ($ENV:AGENT_DIAGNOSTIC -eq 'True' -or $ENV:SYSTEM_DEBUG -eq 'True') {
     # TODO: What is the harness equivalent for the env var

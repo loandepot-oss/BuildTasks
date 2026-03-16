@@ -26,7 +26,7 @@ Add-BuildTask HelmTestChart @{
 
             if (-not (Get-Command kubeconform -ErrorAction SilentlyContinue)) {
                 Write-Build Yellow "kubeconform not found, attempting installation..."
-                &(Join-Path (Split-Path $PSScriptRoot) "scripts/Install-GitHubRelease.ps1") -Org "yannh" -Repo "kubeconform" -Verbose
+                &(Join-Path $script:BuildTaskScriptsDirectory "Install-GitHubRelease.ps1") -Org "yannh" -Repo "kubeconform" -Verbose
             }
             Write-Build Yellow "kubeconform template $($chart.DirectoryName)\$($chart.Name) --values $TestValues --generate-name"
             Invoke-Native {
