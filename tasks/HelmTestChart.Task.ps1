@@ -24,6 +24,10 @@ Add-BuildTask HelmTestChart @{
             Invoke-Native { helm template $chart.DirectoryName --values $TestValues --generate-name
             } > (Join-Path $script:ChartOutputRoot "$($chart.Name)-compiled.yaml")
 
+            if (-not (Get-Command kubeconform -ErrorAction SilentlyContinue)) {
+                Write-Build Yellow "kubeconform not found, attempting installation..."
+                & "$PSScriptRoot/../scripts/Install-GithubRelease.ps1" yannh kubeconform
+            }
             Write-Build Yellow "kubeconform template $($chart.DirectoryName)\$($chart.Name) --values $TestValues --generate-name"
             Invoke-Native {
                 kubeconform -strict -ignore-missing-schemas -schema-location default -schema-location 'https://raw.githubusercontent.com/datreeio/CRDs-catalog/main/{{.Group}}/{{.ResourceKind}}_{{.ResourceAPIVersion}}.json' "-verbose" -output pretty "$(Join-Path $script:ChartOutputRoot "$($chart.Name)-compiled.yaml")"
