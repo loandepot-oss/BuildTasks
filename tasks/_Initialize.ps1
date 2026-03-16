@@ -5,14 +5,12 @@ $script:ErrorView = "DetailedView"
 $script:InformationPreference = "Continue"
 $script:ErrorActionPreference = "Stop"
 $PSStyle.OutputRendering = "ANSI"
-$script:BuildTasksDirectory = $PSScriptRoot
-$script:BuildTaskScriptsDirectory = Join-Path (Split-Path $PSScriptRoot) "scripts"
 # We're going to treat "DIAGNOSTIC" as "VERBOSE" + "DEBUG" and hope it rarely happens! ;)
 if ($ENV:AGENT_DIAGNOSTIC -eq 'True' -or $ENV:SYSTEM_DEBUG -eq 'True') {
     # TODO: What is the harness equivalent for the env var
     $script:VerbosePreference = "Continue"
     $script:DebugPreference = "Continue"
-
+    
     Get-ChildItem Env:* | ForEach-Object {
         Write-Verbose "  Env:$($_.Name) = $($_.Value)" -Verbose
     }
@@ -33,6 +31,8 @@ $Script:RequiredCodeCoverage ??= 0.9 # TODO: Only used by invoke-pester wrapper,
 $script:Configuration ??= "Release"
 Write-Verbose "  Configuration: $script:Configuration" -Verbose
 
+$script:BuildTasksDirectory = $PSScriptRoot
+$script:BuildTaskScriptsDirectory = Join-Path (Split-Path $PSScriptRoot) "scripts"
 # NOTE: this variable is currently also used for Pester formatting ...
 # We should use either "Harness", "AzureDevOps", "GithubActions", or "None"
 $script:BuildSystem = if (Test-Path Env:HARNESS_STAGE_ID) {
