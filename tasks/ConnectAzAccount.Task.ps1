@@ -3,10 +3,7 @@ Add-BuildTask ConnectAzAccount @{
     Jobs = {
         Write-Build Yellow "No Azure context found. Connecting to Azure..."
 
-        if ($env:AZURE_ACCESS_TOKEN -and $env:AZURE_CLIENT_ID -and $env:AZURE_TENANT_ID) {
-            Write-Build Gray "Using OIDC access token (AZURE_CLIENT_ID: $env:AZURE_CLIENT_ID)"
-            Connect-AzAccount -AccessToken $env:AZURE_ACCESS_TOKEN -AccountId $env:AZURE_CLIENT_ID -Tenant $env:AZURE_TENANT_ID | Out-Null
-        } elseif ($env:AZURE_CLIENT_ID -and $env:AZURE_TENANT_ID) {
+        if ($env:AZURE_CLIENT_ID -and $env:AZURE_TENANT_ID) {
             Write-Build Gray "Using managed identity (AZURE_CLIENT_ID: $env:AZURE_CLIENT_ID)"
             Connect-AzAccount -Identity -AccountId $env:AZURE_CLIENT_ID | Out-Null
         } elseif ($env:AZURE_CLIENT_ID -and $env:AZURE_CLIENT_SECRET -and $env:AZURE_TENANT_ID) {

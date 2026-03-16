@@ -1,5 +1,5 @@
 Add-BuildTask ConnectAzACR @{
-    Jobs = "ConnectAzAccount", {
+    Jobs = {
         $RegistryName = "$($script:ACRName).azurecr.io"
 
         # Use the OIDC plugin token if available, otherwise get one from the Az context
@@ -7,6 +7,10 @@ Add-BuildTask ConnectAzACR @{
             Write-Build Gray "Using AZURE_ACCESS_TOKEN from OIDC plugin"
             $AccessToken = $env:AZURE_ACCESS_TOKEN
         } else {
+            # Need an Az context to get a token — ensure ConnectAzAccount has run
+            if ($null -eq (Get-AzContext -ErrorAction SilentlyContinue)) {
+                throw "No AZURE_ACCESS_TOKEN and no Az context. Run ConnectAzAccount first or provide AZURE_ACCESS_TOKEN."
+            }
             Write-Build Gray "Acquiring access token from Az context..."
             $AccessToken = (Get-AzAccessToken -ResourceUrl "https://management.azure.com/").Token
         }
