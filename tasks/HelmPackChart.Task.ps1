@@ -11,7 +11,7 @@ Add-BuildTask HelmPackChart @{
     Jobs    = {
         foreach ($Chart in $script:HelmCharts) {
             $options = @(
-                "--destination", (Join-Path $script:ChartPackRoot $Chart.DirectoryName),
+                "--destination", (Join-Path $script:ChartOutputRoot $Chart.DirectoryName),
                 "--version", $script:Version.SemVer,
                 "--app-version", $script:Version.SemVer
             )
