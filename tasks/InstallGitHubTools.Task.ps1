@@ -2,6 +2,8 @@
 Add-BuildTask InstallGitHubTools @{
     If = $script:GHTools.Count -gt 0
     Jobs = {
-        &(Join-Path (Split-Path $PSScriptRoot) "scripts/Install-GitHubRelease.ps1") $script:GHTools
+        foreach ($tool in $script:GHTools) {
+            $tool | &(Join-Path (Split-Path $PSScriptRoot) "scripts/Install-GitHubRelease.ps1") 
+        }
     }
 }

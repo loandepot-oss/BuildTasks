@@ -1,6 +1,6 @@
 Add-BuildTask HelmUpdateValuesSchema @{
     # TODO: This desparately needs working inputs/outputs
-    jobs = "ConnectAzACR", {
+    jobs = "HelmInstall", "InstallGithubTools", "ConnectAzACR", {
         foreach ($Chart in $script:HelmCharts) {
             $ChartContent = Get-Content "$($Chart.Directory)\Chart.yaml" | ConvertFrom-Yaml
             # # Don't publish schema for library charts (Helm has a bug where it expects the values if you have one)
@@ -25,13 +25,6 @@ Add-BuildTask HelmUpdateValuesSchema @{
             # Invoke-Native { 
             helm dependency update . --skip-refresh 
             # }
-            try {
-                Invoke-Native { helm plugin install https://github.com/dadav/helm-schema } -ErrorAction Stop
-            } catch {
-                if ($_.ErrorRecord.Exception.Message -ilike "*Use --verify=false to skip verification*") {
-                    helm plugin install https://github.com/dadav/helm-schema --verify=false # Invoke-Native throws an internalerror here
-                }
-            }
             Invoke-Native { helm schema }
         }
     }
