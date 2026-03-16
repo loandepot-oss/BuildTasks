@@ -21,11 +21,7 @@ Add-BuildTask HelmInstall @{
         # Install helm-schema plugin if not already installed
         if ('schema' -notin (helm plugin list | ForEach-Object { ($_ -split '\t')[0] })) {
             Write-Build Gray "Installing helm-schema plugin..."
-            try {
-                helm plugin install https://github.com/dadav/helm-schema
-            } catch {
-                helm plugin install https://github.com/dadav/helm-schema --verify=false
-            }
+            helm plugin install https://github.com/dadav/helm-schema --verify=false
         }
     }
 }
