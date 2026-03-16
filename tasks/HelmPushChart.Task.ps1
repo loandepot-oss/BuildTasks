@@ -8,8 +8,8 @@ Add-BuildTask HelmPushChart @{
             $BranchName -like "hotfix*") {
 
             foreach ($Chart in $script:HelmCharts) {
-                $ChartToPush = Get-ChildItem (Join-Path $script:ChartOutputRoot $Chart.Name) -Filter *.tgz | Select-Object -Last 1
-                Write-Build Gray "helm push $($ChartToPush.FullName) oci://$($script:ACRName).azurecr.io/helm/$($ChartToPush.Name)"
+                $ChartToPush = Get-ChildItem (Join-Path $script:ChartOutputRoot $Chart.DirectoryName) -Filter *.tgz | Select-Object -Last 1
+                Write-Build Gray "helm push $($ChartToPush.FullName) oci://$($script:ACRName).azurecr.io/helm/$($ChartToPush.Directory.Name)"
                 Invoke-Native { helm push $ChartToPush.FullName "oci://$($script:ACRName).azurecr.io/helm" }
             }
 

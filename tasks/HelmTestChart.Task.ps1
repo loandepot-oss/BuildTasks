@@ -13,22 +13,22 @@ Add-BuildTask HelmTestChart @{
         foreach ($chart in $script:HelmCharts) {
             $TestValues = Resolve-Path $chart.FullName
 
-            Write-Build Yellow "helm lint $($chart.DirectoryName)\$($chart.Name) --values $TestValues"
+            Write-Build Yellow "helm lint $($Chart.FullName) --values $TestValues"
             Invoke-Native { helm lint $chart.DirectoryName --values $TestValues }
             if ($LASTEXITCODE -ne 0) {
-                throw "Linting failed for $($chart.Name)"
+                throw "Linting failed for $($chart.FullName)"
             }
 
-            Write-Build Yellow "helm template $($chart.DirectoryName)\$($chart.Name) --values $TestValues --generate-name"
+            Write-Build Yellow "helm template $($chart.FullName) --values $TestValues --generate-name"
             $global:ErrorView = "ConciseView"
             Invoke-Native { helm template $chart.DirectoryName --values $TestValues --generate-name
-            } > (Join-Path $script:ChartOutputRoot "$($chart.Name)-compiled.yaml")
+            } > (Join-Path $script:ChartOutputRoot "$($Chart.DirectoryName)-compiled.yaml")
 
             if (-not (Get-Command kubeconform -ErrorAction SilentlyContinue)) {
                 Write-Build Yellow "kubeconform not found, attempting installation..."
                 &(Join-Path $script:BuildTaskScriptsDirectory "Install-GithubRelease.ps1") -Org "yannh" -Repo "kubeconform" -Verbose -ErrorAction SilentlyContinue
             }
-            Write-Build Yellow "kubeconform template $($chart.DirectoryName)\$($chart.Name) --values $TestValues --generate-name"
+            Write-Build Yellow "kubeconform template $($chart.FullName) --values $TestValues --generate-name"
             Invoke-Native {
                 kubeconform -strict -ignore-missing-schemas -schema-location default -schema-location 'https://raw.githubusercontent.com/datreeio/CRDs-catalog/main/{{.Group}}/{{.ResourceKind}}_{{.ResourceAPIVersion}}.json' "-verbose" -output pretty "$(Join-Path $script:ChartOutputRoot "$($chart.Name)-compiled.yaml")"
             }

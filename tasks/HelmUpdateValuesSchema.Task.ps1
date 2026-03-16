@@ -8,7 +8,7 @@ Add-BuildTask HelmUpdateValuesSchema @{
                 continue
             }
             if ('devops-library' -notin $ChartContent.dependencies.name) {
-                Write-Build Yellow "Chart $($Chart.Name) does not depend on devops-library, adding it..."
+                Write-Build Yellow "Chart $($Chart.DirectoryName) does not depend on devops-library, adding it..."
                 @(
                     'dependencies:'
                     '- name: devops-library'
@@ -16,10 +16,10 @@ Add-BuildTask HelmUpdateValuesSchema @{
                     '  repository: oci://crazusw2dvosl1.azurecr.io/helm'
                 ) | Add-Content -Path "$($chart.Directory)/Chart.yaml"
             }
-            Write-Build Yellow "Updating schema for charts/$($Chart.Name)"
+            Write-Build Yellow "Updating schema for charts/$($Chart.DirectoryName)"
 
             Set-Location $Chart.Directory
-            Write-Build Yellow "helm dependency update $($Chart.Name)"
+            Write-Build Yellow "helm dependency update $($Chart.DirectoryName)"
             # This creates a `charts` subdirectory with the dependencies i.e. devops-library
             # In general, we don't want to commit those, but we need the schemas
             # Invoke-Native { 
