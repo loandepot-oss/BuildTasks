@@ -9,7 +9,6 @@ Add-BuildTask HelmPackChart @{
        $OutputFiles
     }
     Jobs    = {
-        $script:ChartPackRoot = New-Item $script:ChartOutputRoot -ItemType Directory -Force -ErrorAction SilentlyContinue
         foreach ($Chart in $script:HelmCharts) {
             $options = @(
                 "--destination", (Join-Path $script:ChartPackRoot $Chart.DirectoryName),

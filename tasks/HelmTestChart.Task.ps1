@@ -9,6 +9,7 @@ Add-BuildTask HelmTestChart @{
     Jobs    = {
         # helm lint requires the chart directory, not the chart.yaml file
         Set-Location $script:HelmChartRoot
+        New-Item $script:ChartOutputRoot -ItemType Directory -Force -ErrorAction SilentlyContinue | Out-Null
         foreach ($chart in $script:HelmCharts) {
             $TestValues = Resolve-Path $chart.FullName
 
