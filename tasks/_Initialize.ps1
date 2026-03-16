@@ -141,7 +141,7 @@ $Script:TempDirectory = @(Get-Content Env:AGENT_TEMPDIRECTORY, Env:COMMON_TESTRE
 #   yq   = "mikefarah", "yq"
 #   flux = "fluxcd", "flux2"
 # }
-$Script:GHTools = @([PSCustomObject]@{} + ($Script:GHTools ?? [PSCustomObject]@{}))
+[array]$Script:GHTools = @($Script:GHTools)
 
 $script:UniversalPacakgeRoot ??= Join-Path $script:OutputPath universal
 
