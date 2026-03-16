@@ -204,7 +204,7 @@ if ($HelmChartRoot) {
         @{
             Name      = $chartFile.Name -replace ".values.yaml$"
             FullName  = $chartFile.FullName
-            Directory = $chartFile.FullName -replace ".values.yaml$"
+            Directory = $chartFile.Directory
             DirectoryName = $chartFile.Directory.Name
         }
     })

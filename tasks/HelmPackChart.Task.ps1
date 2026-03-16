@@ -1,17 +1,25 @@
 Add-BuildTask HelmPackChart @{
     If      = ($script:HelmChartRoot)
-    # Inputs  = {
-    #     Get-ChildItem $script:HelmChartRoot -File -Recurse
-    # }
-    # Outputs = {
-    #    $OutputFiles = Get-ChildItem $script:ChartOutputRoot -File -Recurse
-    #    if (-not $OutputFiles) { $OutputFiles = $BuildRoot }
-    #    $OutputFiles
-    # }
+    Inputs  = {
+        foreach ($Chart in $script:HelmCharts) {
+            $DepsDir = Join-Path $Chart.Directory "charts"
+            Get-ChildItem $Chart.Directory -File -Recurse | Where-Object {
+                -not $_.FullName.StartsWith($DepsDir) -and
+                $_.Name -notin 'Chart.lock', 'values.schema.json'
+            }
+        }
+    }
+    Outputs = {
+        foreach ($Chart in $script:HelmCharts) {
+            Join-Path $script:ChartOutputRoot $Chart.DirectoryName "$($Chart.DirectoryName)-$($script:Version.SemVer).tgz"
+        }
+    }
     Jobs    = {
         foreach ($Chart in $script:HelmCharts) {
+            $Destination = Join-Path $script:ChartOutputRoot $Chart.DirectoryName
+            New-Item $Destination -ItemType Directory -Force -ErrorAction SilentlyContinue | Out-Null
             $options = @(
-                "--destination", (Join-Path $script:ChartOutputRoot $Chart.DirectoryName),
+                "--destination", $Destination,
                 "--version", $script:Version.SemVer,
                 "--app-version", $script:Version.SemVer
             )
