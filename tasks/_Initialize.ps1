@@ -122,10 +122,10 @@ Write-Verbose "  Output [$OutputPath]" -Verbose
 New-Item -Type Directory -Path $OutputPath -Force | Out-Null
 
 $Script:TestResultsRoot = $script:TestResultsRoot ??
-$Env:TEST_ROOT ?? # I set this for earthly
-$Env:COMMON_TESTRESULTSDIRECTORY ?? # Azure
-$Env:TEST_RESULTS_DIRECTORY ??
-(Join-Path $OutputPath testresults) 
+    $Env:TEST_ROOT ?? # I set this for earthly
+    $Env:COMMON_TESTRESULTSDIRECTORY ?? # Azure
+    $Env:TEST_RESULTS_DIRECTORY ??
+    (Join-Path $OutputPath testresults) 
 
 New-Item -Type Directory -Path $TestResultsRoot -Force | Out-Null
 Write-Verbose "  TestResultsRoot: $TestResultsRoot" -Verbose
