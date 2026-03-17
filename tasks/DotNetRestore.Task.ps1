@@ -17,15 +17,9 @@ Add-BuildTask DotNetRestore @{
     }
     Jobs = "DotNetToolRestore", {
         $local:options = @{} + $script:dotnetOptions
-        if (Test-Path "$BuildRoot/NuGet.config") {
-            $options["-configfile"] = "$BuildRoot/NuGet.config"
-        }
-        
-        # Pass SolutionName so Directory.Build.props can calculate correct paths (I think?)
-        $SolutionName = if ($dotnetSolution -match '\.sln') {
-            Split-Path $dotnetSolution -LeafBase
-        } else {
-            "shared"
+        $NugetConfig = Get-ChildItem $BuildRoot -File | Where-Object { $_.Name -ieq "NuGet.config" }
+        if ($NugetConfig) {
+            $options["-configfile"] = "$BuildRoot/$($NugetConfig.Name)"
         }
         
         Write-Build Gray "dotnet restore $dotnetSolution $(($options.GetEnumerator().ForEach({"$($_.key) $($_.value)"})) -join ' ')"
