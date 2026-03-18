@@ -194,7 +194,8 @@ if ($dotnetSolution -or $DotNetPublishRoot) {
 #endregion
 
 #region Helm task variables
-if ($HelmChartRoot) {
+$HelmChartRoot ??= Join-Path $BuildRoot "charts"
+if (Test-Path $HelmChartRoot) {
     $script:HelmChartRoot = $HelmChartRoot
     $script:ACRName = $script:ACRName ?? $ENV:ACR_URI ?? "crazusw2dvosl1"
     $script:ChartOutputRoot = Join-Path $Script:OutputPath "charts"
