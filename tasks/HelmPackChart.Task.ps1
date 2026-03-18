@@ -14,7 +14,7 @@ Add-BuildTask HelmPackChart @{
             Join-Path $script:ChartOutputRoot $Chart.DirectoryName "$($Chart.DirectoryName)-$($script:Version.SemVer).tgz"
         }
     }
-    Jobs    = {
+    Jobs    = "GetVersion", {
         foreach ($Chart in $script:HelmCharts) {
             $Destination = Join-Path $script:ChartOutputRoot $Chart.DirectoryName
             New-Item $Destination -ItemType Directory -Force -ErrorAction SilentlyContinue | Out-Null
