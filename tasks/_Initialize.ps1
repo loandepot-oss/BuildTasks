@@ -142,7 +142,7 @@ if (-not $Script:TempDirectory) { $Script:TempDirectory = if ($IsLinux) { "/tmp"
 #   yq   = "mikefarah", "yq"
 #   flux = "fluxcd", "flux2"
 # }
-[array]$Script:GHTools = @($Script:GHTools | Where-Object { $_ })
+[hashtable]$Script:GHTools = @{} + ($Script:GHTools ?? @{})
 
 $script:UniversalPacakgeRoot ??= Join-Path $script:OutputPath universal
 
@@ -210,11 +210,7 @@ if ($HelmChartRoot) {
         }
     })
     Write-Verbose "  HelmCharts: $(($script:HelmCharts).Count)" -Verbose
-    $script:GHTools += [PSCustomObject]@{ 
-        "kubeconform"= [PSCustomObject]@{
-            Org="yannh"; Repo="kubeconform";  Tag="v0.7.0"
-        }  
-    }    
+    $script:GHTools.add("kubeconform", "https://github.com/yannh/kubeconform/releases/tag/v0.7.0")
 }
 #endregion
 
