@@ -10,7 +10,7 @@ if ($ENV:AGENT_DIAGNOSTIC -eq 'True' -or $ENV:SYSTEM_DEBUG -eq 'True') {
     # TODO: What is the harness equivalent for the env var
     $script:VerbosePreference = "Continue"
     $script:DebugPreference = "Continue"
-    
+
     Get-ChildItem Env:* | ForEach-Object {
         Write-Verbose "  Env:$($_.Name) = $($_.Value)" -Verbose
     }
@@ -116,16 +116,16 @@ $Script:OutputPath = if ($Env:BUILD_BINARIESDIRECTORY) {
 } else {
     Join-Path $BuildRoot 'Output' $SolutionFolder
 }
-$Env:LDLDBUILD_BINARIESDIRECTORY = $script:OutputPath 
+$Env:LDLDBUILD_BINARIESDIRECTORY = $script:OutputPath
 
 Write-Verbose "  Output [$OutputPath]" -Verbose
 New-Item -Type Directory -Path $OutputPath -Force | Out-Null
 
 $Script:TestResultsRoot = $script:TestResultsRoot ??
-    $Env:TEST_ROOT ?? # I set this for earthly
-    $Env:COMMON_TESTRESULTSDIRECTORY ?? # Azure
-    $Env:TEST_RESULTS_DIRECTORY ??
-    (Join-Path $OutputPath testresults) 
+$Env:TEST_ROOT ?? # I set this for earthly
+$Env:COMMON_TESTRESULTSDIRECTORY ?? # Azure
+$Env:TEST_RESULTS_DIRECTORY ??
+(Join-Path $OutputPath testresults)
 
 New-Item -Type Directory -Path $TestResultsRoot -Force | Out-Null
 Write-Verbose "  TestResultsRoot: $TestResultsRoot" -Verbose
@@ -151,7 +151,7 @@ $script:UniversalPacakgeRoot ??= Join-Path $script:OutputPath universal
 if ($dotnetSolution -or $DotNetPublishRoot) {
     Write-Information "Initializing DotNet build variables (dotnetSolution: $dotnetSolution, DotNetPublishRoot: $DotNetPublishRoot)"
     # The DotNetPublishRoot is the "publish" folder within the Output (used for dotnet publish output)
-    $script:DotNetPublishRoot ??= Join-Path $script:OutputPath publish 
+    $script:DotNetPublishRoot ??= Join-Path $script:OutputPath publish
     $script:DotNetPackRoot ??= Join-Path $script:OutputPath nuget
     $script:UniversalPacakgeRoot ??= Join-Path $Script:OutputPath universal
     $script:DotNetVersion ??= $Env:DOTNET_VERSION ?? (dotnet --version)
@@ -178,7 +178,7 @@ if ($dotnetSolution -or $DotNetPublishRoot) {
 
     # TODO: Add variable for universal package feed "built-output"
     $script:NuGetPublishKey ??= $Env:NUGET_API_KEY
-    $script:NuGetPublishUri ??= $Env:NUGET_API_URI ?? "https://nuget.loandepot.com/nuget/LDTS/v3/index.json" 
+    $script:NuGetPublishUri ??= $Env:NUGET_API_URI ?? "https://nuget.loandepot.com/nuget/LDTS/v3/index.json"
     Write-Verbose "  NuGetPublishUri: $NuGetPublishUri" -Verbose
     $script:UPackPublishKey ??= $Env:UPACK_API_KEY
     $script:UPackPublishUri ??= $Env:UPACK_PUBLISH_URI ?? "https://nuget.loandepot.com"
@@ -247,13 +247,13 @@ Add-BuildTask Test @(
     # Depends on Build
     "DotNetTest"
 )
-    
-    
+
+
 Add-BuildTask Pack @(
     # Dependencies include build, restore and version -- but not test
     "DotNetPack"
 )
-        
+
 # "DotNetPublish" is for websites, but needs testing
 Add-BuildTask Publish @(
     # Depends on Build

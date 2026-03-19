@@ -1,36 +1,39 @@
 Add-BuildTask HelmTestChart @{
-    Inputs  = { Get-ChildItem $script:HelmChartRoot -File -Recurse -Depth 1 -Filter "*values.yaml" }
-    Outputs = { 
-        $CompiledCharts =Get-ChildItem $script:ChartOutputRoot -File -Filter "*-compiled.yaml" -ErrorAction Ignore 
-        if ($CompiledCharts) {
-            $CompiledCharts
-        } else { $BuildRoot}
+    If      = ($script:HelmCharts)
+    Inputs  = { Get-ChildItem $script:HelmCharts -File -Recurse }
+    Outputs = {
+        foreach ($chart in $script:HelmCharts) {
+            Join-Path $script:ChartOutputRoot "$($Chart.Name)-compiled.yaml"
+        }
     }
     Jobs    = {
         # helm lint requires the chart directory, not the chart.yaml file
         Set-Location $script:HelmChartRoot
         New-Item $script:ChartOutputRoot -ItemType Directory -Force -ErrorAction SilentlyContinue | Out-Null
+        # each $chart is a directory object
         foreach ($chart in $script:HelmCharts) {
-            $TestValues = Resolve-Path $chart.FullName
+            $TestValues = Join-Path $chart values.yaml
+            $CompiledOutput = Join-Path $script:ChartOutputRoot "$($Chart.Name)-compiled.yaml"
 
             Write-Build Yellow "helm lint $($Chart.FullName) --values $TestValues"
-            Invoke-Native { helm lint $chart.DirectoryName --values $TestValues }
+            Invoke-Native { helm lint $chart.FullName --values $TestValues }
             if ($LASTEXITCODE -ne 0) {
-                throw "Linting failed for $($chart.FullName)"
+                throw "Linting failed for $($chart)"
             }
 
             Write-Build Yellow "helm template $($chart.FullName) --values $TestValues --generate-name"
             $global:ErrorView = "ConciseView"
-            Invoke-Native { helm template $chart.DirectoryName --values $TestValues --generate-name
-            } > (Join-Path $script:ChartOutputRoot "$($Chart.DirectoryName)-compiled.yaml")
+            Invoke-Native { helm template $chart.FullName--values $TestValues --generate-name
+            } > $CompiledOutput
 
+            # Shouldn't this be taken care of elsewhere as a pre-requisite?
             if (-not (Get-Command kubeconform -ErrorAction SilentlyContinue)) {
                 Write-Build Yellow "kubeconform not found, attempting installation..."
                 &(Join-Path $script:BuildTaskScriptsDirectory "Install-GithubRelease.ps1") -Org "yannh" -Repo "kubeconform" -Verbose -ErrorAction SilentlyContinue
             }
-            Write-Build Yellow "kubeconform template $($chart.FullName) --values $TestValues --generate-name"
+            Write-Build Yellow "kubeconform -strict -ignore-missing-schemas -schema-location default -schema-location 'https://raw.githubusercontent.com/datreeio/CRDs-catalog/main/{{.Group}}/{{.ResourceKind}}_{{.ResourceAPIVersion}}.json' "-verbose" -output pretty $CompiledOutput"
             Invoke-Native {
-                kubeconform -strict -ignore-missing-schemas -schema-location default -schema-location 'https://raw.githubusercontent.com/datreeio/CRDs-catalog/main/{{.Group}}/{{.ResourceKind}}_{{.ResourceAPIVersion}}.json' "-verbose" -output pretty "$(Join-Path $script:ChartOutputRoot "$($chart.DirectoryName)-compiled.yaml")"
+                kubeconform -strict -ignore-missing-schemas -schema-location default -schema-location 'https://raw.githubusercontent.com/datreeio/CRDs-catalog/main/{{.Group}}/{{.ResourceKind}}_{{.ResourceAPIVersion}}.json' "-verbose" -output pretty $CompiledOutput
             }
         }
     }

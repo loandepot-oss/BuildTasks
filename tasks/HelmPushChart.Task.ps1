@@ -1,5 +1,5 @@
 Add-BuildTask HelmPushChart @{
-    If   = ($script:HelmChartRoot)
+    If   = ($script:HelmCharts)
     Jobs = "HelmPackChart", "ConnectAzACR", {
         if ($BuildSystem -ne 'None' -and
             $BranchName -in "master", "main" -or
@@ -8,8 +8,9 @@ Add-BuildTask HelmPushChart @{
             $BranchName -like "hotfix*") {
 
             foreach ($Chart in $script:HelmCharts) {
-                $ChartToPush = Get-ChildItem (Join-Path $script:ChartOutputRoot $Chart.DirectoryName) -Filter *.tgz | Select-Object -Last 1
-                Write-Build Gray "helm push $($ChartToPush.FullName) oci://$($script:ACRName).azurecr.io/helm/$($ChartToPush.Directory.Name)"
+                # If this sort turns out to not be enough, we need to split the name and cast to [semver] to sort
+                $ChartToPush = Get-ChildItem (Join-Path $script:ChartOutputRoot $Chart.Name) -Filter *.tgz | Sort-Object LastWriteTime | Select-Object -Last 1
+                Write-Build Gray "helm push $($ChartToPush.FullName) oci://$($script:ACRName).azurecr.io/helm"
                 Invoke-Native { helm push $ChartToPush.FullName "oci://$($script:ACRName).azurecr.io/helm" }
             }
 
