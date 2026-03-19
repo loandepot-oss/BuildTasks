@@ -92,7 +92,7 @@ Write-Verbose "  BuildRoot [$BuildRoot]" -Verbose
 ### These other three are defined relative to $Env:PIPELINE_WORKSPACE
 # $Env:BUILD_SOURCESDIRECTORY  - Cleaned BEFORE checkout IF: Workspace.Clean = All or Resources, or if Checkout.Clean = $True
 #                                Importantly, defaults to work/job/s BUT when there are multiple sources, can be work/job/s/sourcename
-# $Env:LDBUILD_BINARIESDIRECTORY - Cleaned BEFORE build IF: Workspace.Clean = Outputs
+# $Env:BUILD_BINARIESDIRECTORY - Cleaned BEFORE build IF: Workspace.Clean = Outputs
 # $Env:BUILD_STAGINGDIRECTORY  - Cleaned after each Build
 
 ### Additionally, these two are cleaned after each Job:
@@ -102,21 +102,11 @@ Write-Verbose "  BuildRoot [$BuildRoot]" -Verbose
 # TODO: Should we recreate something similar to the ADO directories described above? e.g. /s, /a, etc
 
 # There are a few different environment/variables it could be, and then our fallback
-# Include solution name in output path to organize artifacts by solution
-$SolutionFolder = if ($dotnetSolution -match '\.sln$') {
-    Split-Path $dotnetSolution -LeafBase
-} elseif ($Solution -and $Solution -ne "*") {
-    $Solution
-} else {
-    "All"
-}
-
 $Script:OutputPath = if ($Env:BUILD_BINARIESDIRECTORY) {
     $Env:BUILD_BINARIESDIRECTORY
 } else {
-    Join-Path $BuildRoot 'Output' $SolutionFolder
+    Join-Path $BuildRoot 'Output'
 }
-$Env:LDLDBUILD_BINARIESDIRECTORY = $script:OutputPath
 
 Write-Verbose "  Output [$OutputPath]" -Verbose
 New-Item -Type Directory -Path $OutputPath -Force | Out-Null
@@ -150,10 +140,17 @@ $script:UniversalPacakgeRoot ??= Join-Path $script:OutputPath universal
 # When we have DotNet projects, we just need to set one of these variables:
 if ($dotnetSolution -or $DotNetPublishRoot) {
     Write-Information "Initializing DotNet build variables (dotnetSolution: $dotnetSolution, DotNetPublishRoot: $DotNetPublishRoot)"
+
+    $script:dotnetSolution = $dotnetSolution
+    $script:dotnetSolutionName = Split-Path $dotnetSolution -LeafBase
+    Write-Verbose "  Solution project: $dotnetSolution" -Verbose
+    $script:dotnetOutputPath = Join-Path $script:OutputPath $script:dotnetSolutionName
+    $Env:LDBUILD_BINARIESDIRECTORY = $script:dotnetOutputPath
+
     # The DotNetPublishRoot is the "publish" folder within the Output (used for dotnet publish output)
-    $script:DotNetPublishRoot ??= Join-Path $script:OutputPath publish
-    $script:DotNetPackRoot ??= Join-Path $script:OutputPath nuget
-    $script:UniversalPacakgeRoot ??= Join-Path $Script:OutputPath universal
+    $script:DotNetPublishRoot ??= Join-Path $script:dotnetOutputPath publish
+    $script:DotNetPackRoot ??= Join-Path $script:dotnetOutputPath nuget
+    $script:UniversalPacakgeRoot ??= Join-Path $script:dotnetOutputPath universal
     $script:DotNetVersion ??= $Env:DOTNET_VERSION ?? (dotnet --version)
     $script:TargetFramework ??= $Env:DOTNET_TARGET_FRAMEWORK ?? ("net" + $script:DotNetVersion.Split(".")[0..1] -join ".")
     $script:TargetRuntime ??= $ENV:DOTNET_TARGET_RUNTIME ?? ($IsLinux ? "linux-x64" : "win-x64")
@@ -167,9 +164,7 @@ if ($dotnetSolution -or $DotNetPublishRoot) {
     # - Just the name
     # - The full path to a csproj file
     # We're going to normalize to the full csproj path
-    $script:dotnetSolution = $dotnetSolution
-    $script:dotnetSolutionName = Split-Path $dotnetSolution -LeafBase
-    Write-Verbose "  Solution project: $dotnetSolution" -Verbose
+
     $script:dotnetProjects = @(dotnet sln $dotnetSolution list | Where-Object { $_ -like "*.*proj" })
     Write-Verbose "  DotNetProjects: $(($script:dotnetProjects).Count)" -Verbose
     $script:dotnetTestProjects = @($script:dotnetProjects | Where-Object { $_ -like "*Test*.*proj" })
