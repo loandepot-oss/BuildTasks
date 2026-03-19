@@ -77,7 +77,7 @@ Add-BuildTask DockerBuild @{
             $BuildArgs += $Context
             
             Write-Build Cyan "Building Docker image: $FullImageName"
-            Write-Build Gray "docker $($BuildArgs -join ' ')"
+            Write-Build Yellow "docker $($BuildArgs -join ' ')"
             
             & docker @BuildArgs
         }

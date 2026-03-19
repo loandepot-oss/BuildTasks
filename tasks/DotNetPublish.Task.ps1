@@ -60,7 +60,7 @@ Add-BuildTask DotNetPublish @{
         }
 
         Set-Location (Split-Path $dotnetSolution)
-        Write-Build Gray "dotnet publish $dotnetSolution --no-build --no-restore $(($options.GetEnumerator().ForEach({"-$($_.key) $($_.value)"})) -join ' ')"
+        Write-Build Yellow "dotnet publish $dotnetSolution --no-build --no-restore $(($options.GetEnumerator().ForEach({"-$($_.key) $($_.value)"})) -join ' ')"
         dotnet publish $dotnetSolution --no-build --no-restore @options
     },{
         if ($script:ProjectsToIgnore.Count -gt 0) {

@@ -53,7 +53,7 @@ Add-BuildTask DotNetPack @{
 
         Write-Host "Packing $Name"
 
-        Write-Build Gray "dotnet pack $dotnetSolution --no-build --include-symbols $(($options.GetEnumerator().ForEach({"$($_.key) $($_.value)"})) -join ' ')"
+        Write-Build Yellow "dotnet pack $dotnetSolution --no-build --include-symbols $(($options.GetEnumerator().ForEach({"$($_.key) $($_.value)"})) -join ' ')"
         dotnet pack $dotnetSolution --no-build --include-symbols @options
     }
 }

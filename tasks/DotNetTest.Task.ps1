@@ -37,10 +37,10 @@ Add-BuildTask DotNetTest @{
             }
             $Command += " -p:SolutionName=$dotnetSolutionName"
             $Name = (Split-Path $dotnetSolution -LeafBase).ToLower()
-            Write-Build Gray "dotnet coverage collect '$Command' --output '$TestResultsRoot/coverage/$Name.xml' --output-format xml"
+            Write-Build Yellow "dotnet coverage collect '$Command' --output '$TestResultsRoot/coverage/$Name.xml' --output-format xml"
             dotnet coverage collect $Command --output "$TestResultsRoot/coverage/$Name.xml" --output-format xml
         } else {
-            Write-Build Gray "dotnet test $dotnetSolution --no-build $(($options.GetEnumerator().ForEach({"-$($_.key) $($_.value)"})) -join ' ')"
+            Write-Build Yellow "dotnet test $dotnetSolution --no-build $(($options.GetEnumerator().ForEach({"-$($_.key) $($_.value)"})) -join ' ')"
             dotnet test $dotnetSolution --no-build @options
         }
         

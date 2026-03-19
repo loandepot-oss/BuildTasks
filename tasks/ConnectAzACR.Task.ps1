@@ -15,14 +15,14 @@ Add-BuildTask ConnectAzACR @{
                 tenant       = $TenantId
             }).refresh_token
 
-            Write-Build Gray "helm registry login $RegistryName"
+            Write-Build Yellow "helm registry login $RegistryName"
             $RefreshToken | helm registry login $RegistryName --username "00000000-0000-0000-0000-000000000000" --password-stdin
         } else {
             # Local path: use Az context via Connect-AzContainerRegistry
             if ($null -eq (Get-AzContext -ErrorAction SilentlyContinue)) {
                 throw "No AZURE_ACCESS_TOKEN and no Az context. Run ConnectAzAccount first or provide AZURE_ACCESS_TOKEN."
             }
-            Write-Build Gray "Connect-AzContainerRegistry -Name $($script:ACRName)"
+            Write-Build Yellow "Connect-AzContainerRegistry -Name $($script:ACRName)"
             Connect-AzContainerRegistry -Name $script:ACRName
         }
     }

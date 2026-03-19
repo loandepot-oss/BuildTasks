@@ -9,7 +9,7 @@ Add-BuildTask HelmPushChart @{
             foreach ($Chart in $script:HelmCharts) {
                 # If this sort turns out to not be enough, we need to split the name and cast to [semver] to sort
                 $ChartToPush = Get-ChildItem (Join-Path $script:ChartOutputRoot $Chart.Name) -Filter *.tgz | Sort-Object LastWriteTime | Select-Object -Last 1
-                Write-Build Gray "helm push $($ChartToPush.FullName) oci://$($script:ACRName).azurecr.io/helm"
+                Write-Build Yellow "helm push $($ChartToPush.FullName) oci://$($script:ACRName).azurecr.io/helm"
                 Invoke-Native { helm push $ChartToPush.FullName "oci://$($script:ACRName).azurecr.io/helm" }
             }
 

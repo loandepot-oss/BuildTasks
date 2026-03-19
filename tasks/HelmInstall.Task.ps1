@@ -5,7 +5,7 @@ Add-BuildTask HelmInstall @{
         if (-not (Get-Command helm -ErrorAction SilentlyContinue)) {
             if ($IsLinux) {
                 $HelmVersion = "v4.1.0"
-                Write-Build Gray "Installing Helm $HelmVersion..."
+                Write-Build Yellow "Invoke-WebRequest -Uri https://get.helm.sh/helm-${HelmVersion}-linux-amd64.tar.gz -OutFile $TarFile"
                 $TarFile = Join-Path $script:TempDirectory "helm.tar.gz"
                 Invoke-WebRequest -Uri "https://get.helm.sh/helm-${HelmVersion}-linux-amd64.tar.gz" -OutFile $TarFile
                 tar -zxvf $TarFile -C $script:TempDirectory
@@ -20,7 +20,7 @@ Add-BuildTask HelmInstall @{
 
         # Install helm-schema plugin if not already installed
         if ('schema' -notin (helm plugin list | ForEach-Object { ($_ -split '\t')[0] })) {
-            Write-Build Gray "Installing helm-schema plugin..."
+            Write-Build Yellow "helm plugin install https://github.com/dadav/helm-schema --verify=false"
             helm plugin install https://github.com/dadav/helm-schema --verify=false
         }
     }

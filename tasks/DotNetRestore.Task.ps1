@@ -22,7 +22,7 @@ Add-BuildTask DotNetRestore @{
             $options["-configfile"] = "$BuildRoot/$($NugetConfig.Name)"
         }
         
-        Write-Build Gray "dotnet restore $dotnetSolution $(($options.GetEnumerator().ForEach({"$($_.key) $($_.value)"})) -join ' ')"
+        Write-Build Yellow "dotnet restore $dotnetSolution $(($options.GetEnumerator().ForEach({"$($_.key) $($_.value)"})) -join ' ')"
         dotnet restore $dotnetSolution @options
     }
 }

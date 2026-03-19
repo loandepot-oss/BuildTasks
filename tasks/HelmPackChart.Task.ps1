@@ -15,7 +15,7 @@ Add-BuildTask HelmPackChart @{
                 "--version", $script:Version.SemVer,
                 "--app-version", $script:Version.SemVer
             )
-            Write-Build Gray "helm package $($Chart.FullName) $($options -join ' ')"
+            Write-Build Yellow "helm package $($Chart.FullName) $($options -join ' ')"
             helm package $Chart.FullName @options
         }
     }
