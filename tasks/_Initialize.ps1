@@ -202,14 +202,8 @@ if (Test-Path $HelmChartRoot) {
     Write-Verbose "  HelmChartRoot: $script:HelmChartRoot" -Verbose
     Write-Verbose "  ACRName: $script:ACRName" -Verbose
     Write-Verbose "  ChartOutputRoot: $script:ChartOutputRoot" -Verbose
-    $script:HelmCharts = @(foreach ($chartFile in Get-ChildItem -Path $script:HelmChartRoot -File -Recurse -Depth 1 | Where-Object {$_.Name -ilike "*values.yaml"}) {
-        @{
-            Name      = $chartFile.Name -replace ".values.yaml$"
-            FullName  = $chartFile.FullName
-            Directory = $chartFile.Directory
-            DirectoryName = $chartFile.Directory.Name
-        }
-    })
+    $script:ChartName ??= Get-ChildItem -Path $script:HelmChartRoot -File -Filter Chart.yaml -Recurse -Depth 1 | ForEach-Object { $_.Directory.Name }
+    $script:HelmCharts = $script:ChartName | Join-Path -Path $HelmChartRoot -ChildPath { $_ } | Get-Item
     Write-Verbose "  HelmCharts: $(($script:HelmCharts).Count)" -Verbose
     $script:GHTools.add("kubeconform", "https://github.com/yannh/kubeconform/releases/tag/v0.7.0")
 }
