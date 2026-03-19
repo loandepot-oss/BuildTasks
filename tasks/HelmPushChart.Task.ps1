@@ -4,7 +4,6 @@ Add-BuildTask HelmPushChart @{
         if ($BuildSystem -ne 'None' -and
             $BranchName -in "master", "main" -or
             $BranchName -like "release*" -or
-            $BranchName -like "acurley*" -or
             $BranchName -like "hotfix*") {
 
             foreach ($Chart in $script:HelmCharts) {
