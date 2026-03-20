@@ -8,7 +8,7 @@ Add-BuildTask DotNetPush @{
             $BranchName -in "master", "main" -or $BranchName -like "release*" -or $BranchName -like "hotfix*" -and
             -not [string]::IsNullOrWhiteSpace($NuGetPublishKey)) {
             foreach ($nupkg in $Package) {
-                Write-Build Gray "dotnet nuget push $nupkg --api-key $NuGetPublishKey --source $NuGetPublishUri"
+                Write-Build Yellow "dotnet nuget push $nupkg --api-key $NuGetPublishKey --source $NuGetPublishUri"
                 dotnet nuget push $nupkg --api-key $NuGetPublishKey --source $NuGetPublishUri
             }
         } else {

@@ -26,7 +26,7 @@ Add-BuildTask DotNetBuild @{
                 $AssemblyName = $Matches[1]
             }
             
-            $DllPath = Join-Path $script:OutputPath "bin/$ProjectName/$script:Configuration/$script:TargetFramework/$script:TargetRuntime/$AssemblyName.dll"
+            $DllPath = Join-Path $script:dotnetOutputPath "bin/$ProjectName/$script:Configuration/$script:TargetFramework/$script:TargetRuntime/$AssemblyName.dll"
             $DllPath
         }
     }
@@ -43,7 +43,7 @@ Add-BuildTask DotNetBuild @{
             $options["p"] = "Version=$(${script:Version}.InformationalVersion)"
         }
         
-        Write-Build Gray "dotnet build $dotnetSolution --no-restore $(($options.GetEnumerator().ForEach({"-$($_.key) $($_.value)"})) -join ' ')"
+        Write-Build Yellow "dotnet build $dotnetSolution --no-restore $(($options.GetEnumerator().ForEach({"-$($_.key) $($_.value)"})) -join ' ')"
         # Invoke-BuildExec [-Command] ScriptBlock [[-ExitCode] Int32[]] [[-ErrorMessage] String] [-Echo] [-StdErr]
         
         dotnet build $dotnetSolution --no-restore @options
