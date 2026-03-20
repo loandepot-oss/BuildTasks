@@ -12,7 +12,7 @@ Add-BuildTask DotNetRestore @{
         # Return corresponding project.assets.json files
         foreach ($Proj in $Projects) {
             $ProjectName = [IO.Path]::GetFileNameWithoutExtension($Proj)
-            Join-Path $script:OutputPath "obj/$ProjectName/project.assets.json"
+            Join-Path $script:dotnetOutputPath "obj/$ProjectName/project.assets.json"
         }
     }
     Jobs = "DotNetToolRestore", {

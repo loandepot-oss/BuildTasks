@@ -1,5 +1,5 @@
 Add-BuildTask HelmPackChart @{
-    If      = ($script:HelmCharts)
+    If      = ($script:ChartName)
     Inputs  = { Get-ChildItem $script:HelmCharts -File -Recurse }
     Outputs = {
         foreach ($Chart in $script:HelmCharts) {
@@ -8,7 +8,7 @@ Add-BuildTask HelmPackChart @{
     }
     Jobs    = "GetVersion", {
         foreach ($Chart in $script:HelmCharts) {
-            $Destination = Join-Path $script:ChartOutputRoot $Chart.Name
+            $Destination = Join-Path $script:helmOutputPath $Chart.Name
             New-Item $Destination -ItemType Directory -Force -ErrorAction SilentlyContinue | Out-Null
             $options = @(
                 "--destination", $Destination,

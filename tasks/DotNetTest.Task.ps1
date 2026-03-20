@@ -43,6 +43,5 @@ Add-BuildTask DotNetTest @{
             Write-Build Yellow "dotnet test $dotnetSolution --no-build $(($options.GetEnumerator().ForEach({"-$($_.key) $($_.value)"})) -join ' ')"
             dotnet test $dotnetSolution --no-build @options
         }
-        
-    }, "SonarQubeEnd", "DotNetTrx2JUnit"
+    }, "DotNetTrx2JUnit"
 }

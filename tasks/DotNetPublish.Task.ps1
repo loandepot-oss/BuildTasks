@@ -11,7 +11,7 @@ Add-BuildTask DotNetPublish @{
             # that explicitly set IsPublishable=true should be published
             $Content = Get-Content $Proj -Raw -ErrorAction SilentlyContinue
             if ($Content -imatch '<IsPublishable>\s*true\s*</IsPublishable>') {
-                $DllPath = Join-Path $script:OutputPath "bin/$ProjectName/$script:Configuration/$script:TargetFramework/$script:TargetRuntime/$ProjectName.dll"
+                $DllPath = Join-Path $script:dotnetOutputPath "bin/$ProjectName/$script:Configuration/$script:TargetFramework/$script:TargetRuntime/$ProjectName.dll"
                 if (Test-Path $DllPath) { $DllPath }
             }
         }

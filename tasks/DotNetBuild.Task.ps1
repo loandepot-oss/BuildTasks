@@ -26,7 +26,7 @@ Add-BuildTask DotNetBuild @{
                 $AssemblyName = $Matches[1]
             }
             
-            $DllPath = Join-Path $script:OutputPath "bin/$ProjectName/$script:Configuration/$script:TargetFramework/$script:TargetRuntime/$AssemblyName.dll"
+            $DllPath = Join-Path $script:dotnetOutputPath "bin/$ProjectName/$script:Configuration/$script:TargetFramework/$script:TargetRuntime/$AssemblyName.dll"
             $DllPath
         }
     }

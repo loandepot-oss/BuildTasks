@@ -134,7 +134,7 @@ if (-not $Script:TempDirectory) { $Script:TempDirectory = if ($IsLinux) { "/tmp"
 # }
 [hashtable]$Script:GHTools = @{} + ($Script:GHTools ?? @{})
 
-$script:UniversalPacakgeRoot ??= Join-Path $script:OutputPath universal
+$script:UniversalPackageRoot ??= Join-Path $script:OutputPath universal
 
 #region DotNet task variables.
 # When we have DotNet projects, we just need to set one of these variables:
@@ -145,12 +145,14 @@ if ($dotnetSolution -or $DotNetPublishRoot) {
     $script:dotnetSolutionName = Split-Path $dotnetSolution -LeafBase
     Write-Verbose "  Solution project: $dotnetSolution" -Verbose
     $script:dotnetOutputPath = Join-Path $script:OutputPath $script:dotnetSolutionName
-    $Env:LDBUILD_BINARIESDIRECTORY = $script:dotnetOutputPath
+    # This is used in Directory.build.props to configure the default output directory for dotnet restore and build (and publish?)
+    $Env:LDBUILD_BINARIESDIRECTORY = $script:OutputPath
+    Write-Verbose "  dotnetOutputPath: $script:dotnetOutputPath" -Verbose
 
     # The DotNetPublishRoot is the "publish" folder within the Output (used for dotnet publish output)
     $script:DotNetPublishRoot ??= Join-Path $script:dotnetOutputPath publish
     $script:DotNetPackRoot ??= Join-Path $script:dotnetOutputPath nuget
-    $script:UniversalPacakgeRoot ??= Join-Path $script:dotnetOutputPath universal
+    $script:UniversalPackageRoot ??= Join-Path $script:dotnetOutputPath universal
     $script:DotNetVersion ??= $Env:DOTNET_VERSION ?? (dotnet --version)
     $script:TargetFramework ??= $Env:DOTNET_TARGET_FRAMEWORK ?? ("net" + $script:DotNetVersion.Split(".")[0..1] -join ".")
     $script:TargetRuntime ??= $ENV:DOTNET_TARGET_RUNTIME ?? ($IsLinux ? "linux-x64" : "win-x64")
@@ -158,20 +160,14 @@ if ($dotnetSolution -or $DotNetPublishRoot) {
 
     Write-Verbose "  DotNetPublishRoot: $DotNetPublishRoot" -Verbose
     Write-Verbose "  DotNetPackRoot: $DotNetPackRoot" -Verbose
-    Write-Verbose "  UniversalPacakgeRoot: $UniversalPacakgeRoot" -Verbose
-
-    # Our projects are either:
-    # - Just the name
-    # - The full path to a csproj file
-    # We're going to normalize to the full csproj path
+    Write-Verbose "  UniversalPackageRoot: $UniversalPackageRoot" -Verbose
 
     $script:dotnetProjects = @(dotnet sln $dotnetSolution list | Where-Object { $_ -like "*.*proj" })
     Write-Verbose "  DotNetProjects: $(($script:dotnetProjects).Count)" -Verbose
     $script:dotnetTestProjects = @($script:dotnetProjects | Where-Object { $_ -like "*Test*.*proj" })
     Write-Verbose "  DotNetTestProjects: $(($script:dotnetTestProjects).Count)" -Verbose
     $script:dotnetOptions ??= @{}
-
-    # TODO: Add variable for universal package feed "built-output"
+    
     $script:NuGetPublishKey ??= $Env:NUGET_API_KEY
     $script:NuGetPublishUri ??= $Env:NUGET_API_URI ?? "https://nuget.loandepot.com/nuget/LDTS/v3/index.json"
     Write-Verbose "  NuGetPublishUri: $NuGetPublishUri" -Verbose
@@ -193,10 +189,10 @@ $HelmChartRoot ??= Join-Path $BuildRoot "charts"
 if (Test-Path $HelmChartRoot) {
     $script:HelmChartRoot = $HelmChartRoot
     $script:ACRName = $script:ACRName ?? $ENV:ACR_URI ?? "crazusw2dvosl1"
-    $script:ChartOutputRoot = Join-Path $Script:OutputPath "charts"
+    $script:helmOutputPath = Join-Path $Script:OutputPath "charts"
     Write-Verbose "  HelmChartRoot: $script:HelmChartRoot" -Verbose
     Write-Verbose "  ACRName: $script:ACRName" -Verbose
-    Write-Verbose "  ChartOutputRoot: $script:ChartOutputRoot" -Verbose
+    Write-Verbose "  helmOutputPath: $script:helmOutputPath" -Verbose
     $script:ChartName ??= Get-ChildItem -Path $script:HelmChartRoot -File -Filter Chart.yaml -Recurse -Depth 1 | ForEach-Object { $_.Directory.Name }
     $script:HelmCharts = $script:ChartName | Join-Path -Path $HelmChartRoot -ChildPath { $_ } | Get-Item
     Write-Verbose "  HelmCharts: $(($script:HelmCharts).Count)" -Verbose

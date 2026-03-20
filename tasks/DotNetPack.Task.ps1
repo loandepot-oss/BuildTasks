@@ -13,7 +13,7 @@ Add-BuildTask DotNetPack @{
             # that explicitly set IsPackable=true should be packed
             $Content = Get-Content $Proj -Raw -ErrorAction SilentlyContinue
             if ($Content -match '<IsPackable>\s*(true|True|TRUE)\s*</IsPackable>') {
-                $DllPath = Join-Path $script:OutputPath "bin/$ProjectName/$script:Configuration/$script:TargetFramework/$script:TargetRuntime/$ProjectName.dll"
+                $DllPath = Join-Path $script:dotnetOutputPath "bin/$ProjectName/$script:Configuration/$script:TargetFramework/$script:TargetRuntime/$ProjectName.dll"
                 if (Test-Path $DllPath) {
                     $DllPath
                 }
