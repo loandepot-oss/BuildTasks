@@ -7,5 +7,5 @@
     yayaml                 = "0.*"
     "Az.ContainerRegistry" = "5.*"
     "Az.Accounts"          = "5.*"
-    "LDNative"             = "1.*"
+    "LDNative"             = "[1.0.6,2.0)"
 }
