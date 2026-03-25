@@ -1,3 +1,4 @@
+# TODO: This task needs to install helm on linux and windows, in CI or in local
 Add-BuildTask HelmInstall @{
     If   = ($script:ChartName -and $script:BuildSystem -ne "None")
     Jobs = {
