@@ -40,7 +40,7 @@ $script:BuildSystem = if (Test-Path Env:HARNESS_STAGE_ID) {
 } elseif (Test-Path Env:GITHUB_ACTIONS) {
     "GithubActions"
 } elseif (Test-Path Env:SYSTEM_TEAMFOUNDATIONCOLLECTIONURI) {
-    "AzureDevops"
+    "AzureDevOps"
 } elseif (Test-Path Env:EARTHLY_BUILD_SHA) {
     "Earthly"
 } else {
