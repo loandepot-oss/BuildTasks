@@ -49,8 +49,21 @@ Add-BuildTask GetVersion @{
         # The things we know we want on our version output object
         $script:Version = $local:GitVersion | Select-Object
 
-
         # Cache the final object in output so we can skip rerunning
         ${script:Version} | ConvertTo-Json -Compress | Out-File $Script:OutputPath/version.json
+
+        if ($Script:BuildSystem -eq "AzureDevOps") {
+            # Replace "$(Gitversion.*)" tokens in the BuildNumber (AKA name)
+            $buildNumber = $ENV:BUILD_BUILDNUMBER
+            # The default buildNumber is just 'yyyymmdd.r' so replace that with a reference to Semver
+            if ($buildNumber -match "^[\d\.]+$") {
+                $buildNumber = '$(GitVersion.Semver)'
+            }
+            # https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_comparison_operators#replacement-with-a-script-block
+            $buildNumber = $buildNumber -replace "\$\(GitVersion.([^)]+)\)", {
+                $GitVersion.($_.Groups[1].Value)
+            }
+            Write-Information "##vso[build.updatebuildnumber]$buildNumber" -InformationAction Continue
+        }
     }
 }
