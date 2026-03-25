@@ -21,6 +21,7 @@ Add-BuildTask HelmInstall @{
         Write-Build Gray "Helm version: $HelmVersionShort"
 
         # Install helm-schema plugin if not already installed
+        # TODO: This will be a PITA for windows
         if ('schema' -notin (helm plugin list | ForEach-Object { ($_ -split '\t')[0] })) {
             if ($HelmVersionShort -ilike "v4*") {
                 Write-Build Yellow "helm plugin install https://github.com/dadav/helm-schema --verify=false"
