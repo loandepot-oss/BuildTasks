@@ -61,7 +61,7 @@ Add-BuildTask GetVersion @{
             }
             # https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_comparison_operators#replacement-with-a-script-block
             $buildNumber = $buildNumber -replace "\$\(GitVersion.([^)]+)\)", {
-                $GitVersion.($_.Groups[1].Value)
+                $Version.($_.Groups[1].Value)
             }
             Write-Information "##vso[build.updatebuildnumber]$buildNumber" -InformationAction Continue
         }
