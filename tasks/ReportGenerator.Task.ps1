@@ -11,7 +11,7 @@ Add-BuildTask ReportGenerator @{
             -tag:"$(${script:Version}.SemVer)_${script:PipelineId}_${script:PipelineExecutionId}"
 
         switch ($script:BuildSystem) {
-            "AzureDevops" {
+            "AzureDevOps" {
                 Write-Build Gray "##vso[task.uploadsummary]$TestResultsRoot/coverage/SummaryGithub.md"
             }
             "Harness" {
