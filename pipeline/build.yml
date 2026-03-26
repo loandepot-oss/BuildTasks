@@ -13,7 +13,7 @@ resources:
     type: github
     name: loandepot/LD.Platform.BuildTasks
     endpoint: loandepot
-    ref: curley/LDDO-2556
+    ref: main
     fetchDepth: 1
 
 jobs:
