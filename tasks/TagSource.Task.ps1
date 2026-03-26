@@ -1,5 +1,5 @@
 Add-BuildTask TagSource @{
-    # If   = ($script:BuildSystem -ne 'None' -and $script:BranchName -match "^main")
+    If   = ($script:BuildSystem -ne 'None' -and $script:BranchName -match "^main")
     Jobs = "GetVersion", {
         $tag = $script:Version.Tag
         $sha = $script:Version.Sha
