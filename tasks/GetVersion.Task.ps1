@@ -28,12 +28,13 @@ Add-BuildTask GetVersion @{
             Remove-Item $VersionCacheFile
         }
 
-        Write-Host dotnet gitversion -config $VersionConfig -nofetch -output file -outputfile $VersionCacheFile
+        Write-Build Yellow "dotnet gitversion -config $VersionConfig -nofetch -output file -outputfile $VersionCacheFile"
         dotnet gitversion -config $VersionConfig -nofetch -output file -outputfile $VersionCacheFile | Out-Host
 
         try {
             $local:GitVersion = Get-Content $VersionCacheFile | ConvertFrom-Json -ErrorAction Stop
-        } catch {
+        }
+        catch {
             Write-Warning "dotnet gitversion -config $VersionConfig -showconfig"
             dotnet gitversion -config $VersionConfig -showconfig | Out-Host
             Write-Warning "VersionTagPrefix: $($VersionTagPrefix)"
@@ -48,11 +49,12 @@ Add-BuildTask GetVersion @{
 
         # The things we know we want on our version output object
         $script:Version = $local:GitVersion | Select-Object
+        Write-Build Gray "Version Tag: $(($script:Version).Tag)"
 
         # Cache the final object in output so we can skip rerunning
         ${script:Version} | ConvertTo-Json -Compress | Out-File $Script:OutputPath/version.json
 
-        if ($Script:BuildSystem -eq "AzureDevOps") {
+        if ($Script:BuildSystem -ieq "AzureDevOps") {
             # Replace "$(Gitversion.*)" tokens in the BuildNumber (AKA name)
             $buildNumber = $ENV:BUILD_BUILDNUMBER
             # The default buildNumber is just 'yyyymmdd.r' so replace that with a reference to Semver

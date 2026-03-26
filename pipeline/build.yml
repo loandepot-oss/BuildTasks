@@ -7,11 +7,43 @@ trigger:
 pr:
 - main
 
+resources:
+  repositories:
+  - repository: BuildTasks
+    type: github
+    name: loandepot/LD.Platform.BuildTasks
+    endpoint: loandepot
+    ref: curley/LDDO-2556
+    fetchDepth: 1
+
 jobs:
   - job: build
     displayName: Build starters
+    workspace:
+      clean: all
     steps:
     - checkout: self
       persistCredentials: "true" # required for pushing tags
       fetchDepth: "0" # required for gitversion
-
+    - checkout: BuildTasks
+      path: s/BuildTasks
+    - pwsh: |
+        . $(Pipeline.Workspace)/s/BuildTasks/tasks/_BootStrap.ps1
+        Get-ChildItem $(Pipeline.Workspace)/s/
+      workingDirectory: $(Pipeline.Workspace)/s/BuildTasks
+      displayName: 'Install Dependencies'
+      env:
+        XDG_CONFIG_HOME: /home/AzDevOps/.config
+    - pwsh: |
+        Invoke-Build GetVersion
+      workingDirectory: $(Pipeline.Workspace)/s/LD.Platform.BuildTasks
+      displayName: 'GetVersion'
+      env:
+        XDG_CONFIG_HOME: /home/AzDevOps/.config
+    - pwsh: |
+        Invoke-Build TagSource
+      workingDirectory: $(Pipeline.Workspace)/s/LD.Platform.BuildTasks
+      displayName: 'TagSource'
+      condition: eq(variables['Build.SourceBranch'], 'refs/heads/main')
+      env:
+        XDG_CONFIG_HOME: /home/AzDevOps/.config
