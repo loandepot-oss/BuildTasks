@@ -26,8 +26,10 @@ jobs:
       path: s/LD.Platform.BuildTasks
       persistCredentials: "true" # required for pushing tags
       fetchDepth: "0" # required for gitversion
+      fetchTags: true
     - checkout: BuildTasks
       path: s/BuildTasks
+      fetchTags: false
       
     - pwsh: |
         . $(Pipeline.Workspace)/s/BuildTasks/tasks/_BootStrap.ps1
