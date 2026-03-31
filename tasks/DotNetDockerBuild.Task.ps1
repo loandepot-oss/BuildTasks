@@ -1,5 +1,5 @@
 # TODO: Where is the repository name coming from?
-Add-BuildTask DockerBuild @{
+Add-BuildTask DotNetDockerBuild @{
     If      = $dotnetSolution
     Inputs  = {
         $PublishedDockerfiles = Get-ChildItem $script:DotNetPublishRoot -Recurse -File -Filter "Dockerfile" -ErrorAction SilentlyContinue
@@ -18,7 +18,7 @@ Add-BuildTask DockerBuild @{
             $BuildRoot
         }
     }
-    Jobs    = "GetVersion", "ConnectAzACR", {
+    Jobs    = "GetVersion", "DotNetPublish", "ConnectAzACR", {
         $script:DockerMetadataRoot = New-Item (Join-Path $script:OutputPath "docker") -ItemType Directory -Force -ErrorAction SilentlyContinue | Convert-Path
         $PublishedDockerfiles = Get-ChildItem $script:DotNetPublishRoot -Recurse -File -Filter "Dockerfile" -ErrorAction SilentlyContinue
         $RepoUrl = git config get remote.origin.url
