@@ -1,4 +1,4 @@
-Add-BuildTask DockerPush @{
+Add-BuildTask DotNetDockerPush @{
     If      = $dotnetSolution
     Inputs  = {
         # Docker metadata files created by DockerBuild task
@@ -48,7 +48,7 @@ Repository: $Repository
 Version: $Version
 "@ | Set-Content $PushedMarker
             }
-            
+
         } else {
             Write-Warning ("Skipping push: To push images ensure that...`n" +
                 "`t* You are in a known build system (Current: $BuildSystem)`n" +
