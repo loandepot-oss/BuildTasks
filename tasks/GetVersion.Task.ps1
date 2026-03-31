@@ -19,7 +19,7 @@ Add-BuildTask GetVersion @{
         # Support a config file in the repo (BuildRoot) to override the one in here (PSScriptRoot)
         [string]$VersionConfig = Resolve-Path "$BuildRoot/GitVersion.y*ml", "$PSScriptRoot/GitVersion.y*ml" -ErrorAction Ignore
         | Select-Object -First 1
-
+        $VersionTagPrefix = 'v'
         # agent temp SHOULD be cleaned after each pipeline job
         $VersionCacheFile = "$TempDirectory/version.json"
 
