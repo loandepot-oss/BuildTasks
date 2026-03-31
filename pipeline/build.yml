@@ -23,10 +23,12 @@ jobs:
       clean: all
     steps:
     - checkout: self
+      path: s/LD.Platform.BuildTasks
       persistCredentials: "true" # required for pushing tags
       fetchDepth: "0" # required for gitversion
     - checkout: BuildTasks
       path: s/BuildTasks
+      
     - pwsh: |
         . $(Pipeline.Workspace)/s/BuildTasks/tasks/_BootStrap.ps1
         Get-ChildItem $(Pipeline.Workspace)/s/
