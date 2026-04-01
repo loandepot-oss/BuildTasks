@@ -1,0 +1,58 @@
+Add-BuildTask DotNetDockerPush @{
+    If      = $dotnetSolution
+    Inputs  = {
+        # Docker metadata files created by DockerBuild task
+        $MetadataFiles = Get-ChildItem (Join-Path $script:OutputPath "docker") -Filter "*-metadata.json" -ErrorAction SilentlyContinue
+        if ($MetadataFiles) {
+            $MetadataFiles.FullName
+        } else {
+            $BuildRoot
+        }
+    }
+    Outputs = {
+        # Create a marker file for each pushed image
+        $MetadataFiles = Get-ChildItem (Join-Path $script:OutputPath "docker") -Filter "*-metadata.json" -ErrorAction SilentlyContinue
+        if ($MetadataFiles) {
+            $MetadataFiles.ForEach({
+                    $ProjectName = $_.BaseName -replace '-metadata$', ''
+                    Join-Path $script:OutputPath "docker/$ProjectName-pushed.txt"
+                })
+        } else {
+            $BuildRoot
+        }
+    }
+    Jobs    = "DotNetDockerBuild", "ConnectAzACR", {
+        if ($script:PushEnabled) {
+            $script:DockerMetadataRoot = Join-Path $script:OutputPath "docker"
+        
+            $MetadataFiles = Get-ChildItem $script:DockerMetadataRoot -Filter "*-metadata.json" -ErrorAction SilentlyContinue
+        
+            $Registry = $script:ACRName
+        
+            foreach ($MetadataFile in $MetadataFiles) {
+                $ProjectName = $MetadataFile.BaseName -replace '-metadata$', ''
+                $Repository = $ProjectName.Replace('.', '-').ToLower()
+                $Version = $script:Version.SemVer
+                $FullImageName = "$Registry/$Repository`:$Version"
+            
+                Write-Build Yellow "docker push $FullImageName"
+                Invoke-Native { docker push $FullImageName } -ExceptionalExit
+            
+                # Create marker file to indicate successful push
+                $PushedMarker = Join-Path $script:DockerMetadataRoot "$ProjectName-pushed.txt"
+                @"
+Image: $FullImageName
+Pushed: $(Get-Date -Format 'yyyy-MM-ddTHH:mm:ss')
+Registry: $Registry
+Repository: $Repository
+Version: $Version
+"@ | Set-Content $PushedMarker
+            }
+
+        } else {
+            Write-Warning ("Skipping push: To push images ensure that...`n" +
+                "`t* You are in a known build system (Current: $BuildSystem)`n" +
+                "`t* You are committing to the main or release or hotfix branch (Current: $BranchName) `n")
+        }
+    }
+}

@@ -13,16 +13,16 @@ param(
     [switch]$Clean
 )
 
-$ScriptsFolder =  "../BuildTasks/scripts" | Convert-Path
-. $ScriptsFolder/PSFormatting.ps1
+$buildTasks = "$PSScriptRoot/../LD.Platform.BuildTasks", "$PSScriptRoot/../BuildTasks" | Convert-Path -ErrorAction Ignore | Select-Object -First 1
 
+. "$buildTasks/scripts/PSFormatting.ps1"
 
-$Tasks =  "../BuildTasks/tasks" | Convert-Path
+$tasks = Join-Path $buildTasks "tasks"
 Write-Information "$($PSStyle.Foreground.BrightCyan)Found shared tasks in $Tasks" -Tag "InvokeBuild"
 
 ## Self-contained build script - can be invoked directly or via Invoke-Build
 if ($MyInvocation.ScriptName -notlike '*Invoke-Build.ps1') {
-    foreach ($taskDir in $Tasks) {
+    foreach ($taskDir in @($Tasks)) {
         $bootstrap = Join-Path $taskDir "_BootStrap.ps1"
         Write-Information "Check for $bootstrap" -Tag "InvokeBuild"
         if (Test-Path $bootstrap) {
@@ -41,10 +41,5 @@ if ($MyInvocation.ScriptName -notlike '*Invoke-Build.ps1') {
 }
 
 ## Initialize the build variables, and import shared tasks, including DotNet tasks
-foreach($taskDir in $Tasks) {
-    $initialize = Join-Path $taskDir "_Initialize.ps1"
-    if (Test-Path $initialize) {
-        Write-Information ". $initialize"
-        . $initialize
-    }
-}
+$initialize = Join-Path $tasks "_Initialize.ps1"
+. $initialize
