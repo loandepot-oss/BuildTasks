@@ -1,7 +1,7 @@
 # Docs: https://aka.ms/yaml
 name: $(GitVersion.SemVer)
-pool: LDLinux
 
+pool: LDLinux
 trigger:
 - main
 pr:
@@ -11,8 +11,8 @@ resources:
   repositories:
   - repository: BuildTasks
     type: github
-    name: loandepot/LD.Platform.BuildTasks
     endpoint: loandepot
+    name: loandepot/LD.Platform.BuildTasks
     ref: main
     fetchDepth: 1
 
@@ -30,24 +30,19 @@ jobs:
     - checkout: BuildTasks
       path: s/BuildTasks
       fetchTags: false
-      
+
     - pwsh: |
         . $(Pipeline.Workspace)/s/BuildTasks/tasks/_BootStrap.ps1
         Get-ChildItem $(Pipeline.Workspace)/s/
-      workingDirectory: $(Pipeline.Workspace)/s/BuildTasks
-      displayName: 'Install Dependencies'
-      env:
-        XDG_CONFIG_HOME: /home/AzDevOps/.config
+      displayName: 'Bootstrap'
+
     - pwsh: |
         Invoke-Build GetVersion
       workingDirectory: $(Pipeline.Workspace)/s/LD.Platform.BuildTasks
       displayName: 'GetVersion'
-      env:
-        XDG_CONFIG_HOME: /home/AzDevOps/.config
+
     - pwsh: |
         Invoke-Build TagSource
       workingDirectory: $(Pipeline.Workspace)/s/LD.Platform.BuildTasks
       displayName: 'TagSource'
       condition: eq(variables['Build.SourceBranch'], 'refs/heads/main')
-      env:
-        XDG_CONFIG_HOME: /home/AzDevOps/.config
