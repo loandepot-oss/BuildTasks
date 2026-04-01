@@ -29,9 +29,9 @@ Add-BuildTask DotNetDockerBuild @{
             $Version = $script:Version.SemVer
             $Registry = "crazusw2dvosl1"
             $FullImageName = "$Registry/$Repository`:$Version"
-            
+
             $MetadataFile = Join-Path $script:DockerMetadataRoot "$ProjectName-metadata.json"
-            
+
             $BuildArgs = @(
                 "buildx", "build"
                 "--rm=true"
@@ -39,25 +39,24 @@ Add-BuildTask DotNetDockerBuild @{
                 "-t", $FullImageName
                 "--metadata-file", $MetadataFile
             )
-            
-            
+
             if ($Version.Sha) {
                 $BuildArgs += "--label", "org.opencontainers.image.revision=$($Version.Sha)"
             }
-            
+
             if ($Version.CommitDate) {
                 $BuildArgs += "--label", "org.opencontainers.image.created=$($Version.CommitDate)"
             }
-            
+
             if ($RepoUrl) {
                 $BuildArgs += "--label", "org.opencontainers.image.source=$RepoUrl"
                 $RepoUrlWithoutGit = $RepoUrl -replace '\.git$', ''
                 $BuildArgs += "--label", "org.opencontainers.image.url=$RepoUrlWithoutGit"
             }
-            
+
             $BuildArgs += $Context
 
-            Write-Build Yellow "docker $($BuildArgs -join ' ')"            
+            Write-Build Yellow "docker $($BuildArgs -join ' ')"
             Invoke-Native { docker @BuildArgs } -ExceptionalExit
         }
     }
