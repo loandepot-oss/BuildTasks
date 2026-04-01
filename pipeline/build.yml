@@ -7,14 +7,9 @@ trigger:
 pr:
 - main
 
-resources:
-  repositories:
-  - repository: BuildTasks
-    type: github
-    endpoint: loandepot
-    name: loandepot/LD.Platform.BuildTasks
-    ref: main
-    fetchDepth: 1
+variables:
+  buildTasksPath: 's/BuildTasks'
+  repoPath: 's/BuildTasks'
 
 jobs:
   - job: build
@@ -23,26 +18,22 @@ jobs:
       clean: all
     steps:
     - checkout: self
-      path: s/LD.Platform.BuildTasks
+      path: $(repoPath)
       persistCredentials: "true" # required for pushing tags
       fetchDepth: "0" # required for gitversion
       fetchTags: true
-    - checkout: BuildTasks
-      path: s/BuildTasks
-      fetchTags: false
 
     - pwsh: |
-        . $(Pipeline.Workspace)/s/BuildTasks/tasks/_BootStrap.ps1
-        Get-ChildItem $(Pipeline.Workspace)/s/
+        . $(Pipeline.Workspace)/$(buildTasksPath)/tasks/_BootStrap.ps1
       displayName: 'Bootstrap'
 
     - pwsh: |
         Invoke-Build GetVersion
-      workingDirectory: $(Pipeline.Workspace)/s/LD.Platform.BuildTasks
+      workingDirectory: $(Pipeline.Workspace)/$(repoPath)
       displayName: 'GetVersion'
 
     - pwsh: |
         Invoke-Build TagSource
-      workingDirectory: $(Pipeline.Workspace)/s/LD.Platform.BuildTasks
+      workingDirectory: $(Pipeline.Workspace)/$(repoPath)
       displayName: 'TagSource'
       condition: eq(variables['Build.SourceBranch'], 'refs/heads/main')
