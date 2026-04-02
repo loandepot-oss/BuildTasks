@@ -35,14 +35,15 @@ Add-BuildTask GetVersion @{
             $local:GitVersion = Get-Content $VersionCacheFile | ConvertFrom-Json -ErrorAction Stop
         }
         catch {
+            Write-Error "$_"
+            Write-Host $VersionCacheFile
             Write-Warning "dotnet gitversion -config $VersionConfig -showconfig"
             dotnet gitversion -config $VersionConfig -showconfig | Out-Host
             Write-Warning "VersionTagPrefix: $($VersionTagPrefix)"
             Write-Warning "VersionMessagePrefix: $($VersionMessagePrefix)"
             Write-Warning 'git log --graph --format="%h %cr %d" --decorate --date=relative --all --remotes=* -n 100'
             git log --graph --format="%h %cr %d" --decorate --date=relative --all --remotes=* -n 100 | Out-Host
-            Write-Host $VersionCacheFile
-            throw $_
+            throw "GitVersion failed to produce valid output at $VersionCacheFile"
         }
 
         $local:GitVersion | Add-Member -MemberType NoteProperty -Name Tag -Value (($VersionTagPrefix -replace "\[Vv]\?", "v") + $local:GitVersion.SemVer)
