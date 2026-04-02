@@ -24,7 +24,10 @@ Add-BuildTask DotNetDockerBuild @{
         $RepoUrl = git config get remote.origin.url
         foreach ($Dockerfile in $PublishedDockerfiles) {
             $ProjectName = $DockerFile.Directory.Name
-            $Repository = $ProjectName.Replace('.','-').ToLower()
+            $Parts = $ProjectName.Split('.')
+            $PathPrefix = ($Parts[0..($Parts.Length - 3)] -join '/').ToLower()
+            $ImageName  = ($Parts[($Parts.Length - 2)..($Parts.Length - 1)] -join '-').ToLower()
+            $Repository = "$PathPrefix/$ImageName"
             $Context = Join-Path $script:DotNetPublishRoot $ProjectName
             $Version = $script:Version.SemVer
             $FullImageName = "$script:ACRUri/$Repository`:$Version"
