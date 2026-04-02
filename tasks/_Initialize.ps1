@@ -188,7 +188,8 @@ if ($dotnetSolution -or $DotNetPublishRoot) {
 $HelmChartRoot ??= Join-Path $BuildRoot "charts"
 if (Test-Path $HelmChartRoot) {
     $script:HelmChartRoot = $HelmChartRoot
-    $script:ACRName = $script:ACRName ?? $ENV:ACR_URI ?? "crazusw2dvosl1"
+    $script:ACRName = $script:ACRName ?? ($ENV:ACR_URI -split ".")[0] ?? "crazusw2dvosl1"
+    $script:ACRUri = "$($script:ACRName).azurecr.io"
     $script:helmOutputPath = Join-Path $Script:OutputPath "charts"
     Write-Verbose "  HelmChartRoot: $script:HelmChartRoot" -Verbose
     Write-Verbose "  ACRName: $script:ACRName" -Verbose
@@ -238,7 +239,6 @@ Add-BuildTask Test @(
     # Depends on Build
     "DotNetTest"
 )
-
 
 Add-BuildTask Pack @(
     # Dependencies include build, restore and version -- but not test

@@ -27,8 +27,7 @@ Add-BuildTask DotNetDockerBuild @{
             $Repository = $ProjectName.Replace('.','-').ToLower()
             $Context = Join-Path $script:DotNetPublishRoot $ProjectName
             $Version = $script:Version.SemVer
-            $Registry = "crazusw2dvosl1"
-            $FullImageName = "$Registry/$Repository`:$Version"
+            $FullImageName = "$script:ACRUri/$Repository`:$Version"
 
             $MetadataFile = Join-Path $script:DockerMetadataRoot "$ProjectName-metadata.json"
 
