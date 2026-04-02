@@ -184,15 +184,19 @@ if ($dotnetSolution -or $DotNetPublishRoot) {
 }
 #endregion
 
+#region ACR variables
+$script:ACRName = @(($script:ACRName ?? $ENV:ACR_URI ?? "crazusw2dvosl1") -split "\.")[0]
+Write-Verbose "  ACRName: $script:ACRName" -Verbose
+$script:ACRUri = "$($script:ACRName).azurecr.io"
+Write-Verbose "  ACRUri: $script:ACRUri" -Verbose
+#endregion ACR variables
+
 #region Helm task variables
 $HelmChartRoot ??= Join-Path $BuildRoot "charts"
 if (Test-Path $HelmChartRoot) {
     $script:HelmChartRoot = $HelmChartRoot
-    $script:ACRName = $script:ACRName ?? ($ENV:ACR_URI -split ".")[0] ?? "crazusw2dvosl1"
-    $script:ACRUri = "$($script:ACRName).azurecr.io"
     $script:helmOutputPath = Join-Path $Script:OutputPath "charts"
     Write-Verbose "  HelmChartRoot: $script:HelmChartRoot" -Verbose
-    Write-Verbose "  ACRName: $script:ACRName" -Verbose
     Write-Verbose "  helmOutputPath: $script:helmOutputPath" -Verbose
     $script:ChartName ??= Get-ChildItem -Path $script:HelmChartRoot -File -Filter Chart.yaml -Recurse -Depth 1 | ForEach-Object { $_.Directory.Name }
     $script:HelmCharts = $script:ChartName | Join-Path -Path $HelmChartRoot -ChildPath { $_ } | Get-Item
