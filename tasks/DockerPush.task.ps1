@@ -28,13 +28,11 @@ Add-BuildTask DockerPush @{
 
             $MetadataFiles = Get-ChildItem $script:DockerMetadataRoot -Filter "*-metadata.json" -ErrorAction SilentlyContinue
 
-            $Registry = $script:ACRName
-
             foreach ($MetadataFile in $MetadataFiles) {
                 $ProjectName = $MetadataFile.BaseName -replace '-metadata$', ''
                 $Repository = $ProjectName.Replace('.', '-').ToLower()
                 $Version = $script:Version.SemVer
-                $FullImageName = "$Registry/$Repository`:$Version"
+                $FullImageName = "$script:ACRUri/$Repository`:$Version"
 
                 Write-Build Yellow "docker push $FullImageName"
                 Invoke-Native { docker push $FullImageName } -ExceptionalExit
@@ -44,7 +42,7 @@ Add-BuildTask DockerPush @{
                 @"
 Image: $FullImageName
 Pushed: $(Get-Date -Format 'yyyy-MM-ddTHH:mm:ss')
-Registry: $Registry
+Registry: $script:ACRUri
 Repository: $Repository
 Version: $Version
 "@ | Set-Content $PushedMarker
