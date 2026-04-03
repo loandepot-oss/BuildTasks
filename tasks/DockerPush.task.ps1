@@ -30,7 +30,10 @@ Add-BuildTask DockerPush @{
 
             foreach ($MetadataFile in $MetadataFiles) {
                 $ProjectName = $MetadataFile.BaseName -replace '-metadata$', ''
-                $Repository = $ProjectName.Replace('.', '-').ToLower()
+                $Parts = $ProjectName.Split('.')
+                $PathPrefix = ($Parts[0..($Parts.Length - 3)] -join '/').ToLower()
+                $ImageName  = ($Parts[($Parts.Length - 2)..($Parts.Length - 1)] -join '-').ToLower()
+                $Repository = "$PathPrefix/$ImageName"
                 $Version = $script:Version.SemVer
                 $FullImageName = "$script:ACRUri/$Repository`:$Version"
 

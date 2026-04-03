@@ -12,7 +12,7 @@
 [CmdletBinding()]
 param(
     # Path to a RequiredModules.psd1 (if missing will only install InvokeBuild)
-    $RequiredModulesPath = "$pwd/../RequiredModules.psd1",
+    $RequiredModulesPath = "$PSScriptRoot/../RequiredModules.psd1",
 
     # Scope for installation (of scripts and modules). Defaults to CurrentUser
     [ValidateSet("AllUsers", "CurrentUser")]
