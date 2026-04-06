@@ -162,7 +162,13 @@ if ($dotnetSolution -or $DotNetPublishRoot) {
     Write-Verbose "  DotNetPackRoot: $DotNetPackRoot" -Verbose
     Write-Verbose "  UniversalPackageRoot: $UniversalPackageRoot" -Verbose
 
-    $script:dotnetProjects = @(dotnet sln $dotnetSolution list | Where-Object { $_ -like "*.*proj" })
+    # If the devs (or you!) screw up the solution file, we need to throw and exit because a lot of tasks depend on the output below
+    try {
+        $script:dotnetProjects = @(Invoke-Native {dotnet sln $dotnetSolution list} -ExceptionalExit | Where-Object { $_ -like "*.*proj" })
+    } catch {
+        throw $_
+    }
+    
     Write-Verbose "  DotNetProjects: $(($script:dotnetProjects).Count)" -Verbose
     $script:dotnetTestProjects = @($script:dotnetProjects | Where-Object { $_ -like "*Test*.*proj" })
     Write-Verbose "  DotNetTestProjects: $(($script:dotnetTestProjects).Count)" -Verbose
