@@ -3,16 +3,6 @@ Add-BuildTask PublishModule {
         $BranchName -in "master","main" -and
         -not [string]::IsNullOrWhiteSpace($Script:PowerShellModulePublishKey)) {
 
-        # If the $Script:PowerShellModulePublishUri is set, make sure that's where we publish....
-        if ($Script:PowerShellModulePublishUri -and $Script:PSRepository) {
-            $PackageSource = Get-PSRepository -Name $Script:PSRepository -ErrorAction Ignore
-            If (-Not $PackageSource -or $PackageSource.PublishLocation -ne $Script:PowerShellModulePublishUri) {
-                if ($PackageSource) {
-                    Unregister-PSRepository -Name $Script:PSRepository
-                }
-                Register-PSRepository -Name $Script:PSRepository -SourceLocation $Script:PowerShellModulePublishUri -PublishLocation $Script:PowerShellModulePublishUri -InstallationPolicy Trusted
-            }
-        }
         $publishModuleSplat = @{
             Path        = $Script:ModuleBase
             NuGetApiKey = $Script:PowerShellModulePublishKey

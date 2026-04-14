@@ -2,9 +2,9 @@
 .SYNOPSIS
     PowerShell module build script — extends always.ps1 with PowerShell module build support.
 .DESCRIPTION
-    Extends always.ps1 to provide PowerShell module compilation (via ModuleBuilder), MAML help
-    generation (via platyPS), Pester 5 test execution, PSScriptAnalyzer analysis, and PS
-    repository publishing. Each module.build.ps1 extends this script via $Extends.
+    Extends always.ps1 to provide PowerShell module compilation (via ModuleBuilder), Pester 5
+    test execution, PSScriptAnalyzer analysis, and PS repository publishing. Each
+    module.build.ps1 extends this script via $Extends.
 .EXAMPLE
     Invoke-Build
 .NOTES
@@ -83,11 +83,7 @@ Enter-Build {
     Write-Information "$($PSStyle.Foreground.BrightBlue)  ModuleBase   [$script:ModuleBase]$($PSStyle.Reset)"
 
     $script:SourcePath ??= Join-Path $BuildRoot src
-    $script:DocsPath = Join-Path $BuildRoot '[Dd]ocs' |
-        Resolve-Path -ErrorAction Ignore |
-        Select-Object -First 1
 
-    Write-Information "$($PSStyle.Foreground.BrightBlue)  DocsPath     [$script:DocsPath]$($PSStyle.Reset)"
     Write-Information "$($PSStyle.Foreground.BrightBlue)  PSRepository [$script:PSRepository]$($PSStyle.Reset)"
 
     $script:PesterFilter ??= $PesterFilter
@@ -118,9 +114,8 @@ Add-BuildTask Build @(
     "DotNetToolRestore"
     "GetVersion"
     "BuildModule"
-    "BuildHelp"
 )
 
-Add-BuildTask Test    Build, AnalyzeModule, ImportModule, TestModule
+Add-BuildTask Test    Build, AnalyzeModule, TestModule
 Add-BuildTask Publish Test, TagSource, PublishModule
 Add-BuildTask CI      Publish

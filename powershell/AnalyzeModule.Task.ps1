@@ -36,6 +36,3 @@ Add-BuildTask AnalyzeModule @{
         }
     }
 }
-
-# Basically just an alias for backwards compatibility
-Add-BuildTask Analyze AnalyzeModule
