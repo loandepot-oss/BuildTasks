@@ -1,6 +1,6 @@
 # Build Script Inheritance with Invoke-Build `Extends`
 
-Invoke-Build (v5.11+) supports a special `$Extends` parameter that enables **build script inheritance**. A project's build script can extend the base scripts and inherit their parameters, initialization, and task definitions. We've organized our tasks into framework folders, and each framework has a `base.ps1` script in it. To create a build, you'll want to extend one or more of those!
+Invoke-Build (v5.14+) supports a special `$Extends` parameter that enables **build script inheritance**. A project's build script can extend the base scripts and inherit their parameters, initialization, and task definitions. We've organized our tasks into framework folders, and each framework has a `base.ps1` script in it. To create a build, you'll want to extend one or more of those!
 
 ## How It Works
 
