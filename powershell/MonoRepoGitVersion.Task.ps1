@@ -60,6 +60,11 @@ Add-BuildTask MonoRepoGitVersion @{
     }
     Jobs   = "DotNetToolRestore", {
 
+        # Configure git identity so that `git commit --amend` can succeed on CI agents
+        # that have no global git identity configured (e.g. ephemeral Linux build agents).
+        git config user.email "gitversion@pipeline.local"
+        git config user.name "GitVersion Pipeline"
+
         # If this is a PR build, fetch the "description" which will go into the commit later
         if ($Env:SYSTEM_PULLREQUEST_PULLREQUESTID -and $Env:SYSTEM_ACCESSTOKEN -and $Env:SYSTEM_TEAMFOUNDATIONCOLLECTIONURI -and $Env:BUILD_REPOSITORY_URI -notmatch "github.com") {
             $BaseUri = "$($Env:SYSTEM_TEAMFOUNDATIONCOLLECTIONURI)$($Env:SYSTEM_TEAMPROJECTID)/_apis"
@@ -134,9 +139,10 @@ Add-BuildTask MonoRepoGitVersion @{
             }
 
             $ProjectVersionFile = "$($Project.Path)/version.json"
-            # NOTE: -overrideconfig flags are GitVersion 5.x style; validate against v6 when upgrading
+            # NOTE: tag-prefix is NOT overridden here - each module's GitVersion.yml sets it correctly
+            # (e.g. 'BicepFlex/v', 'LDAzOps/v') to match actual git tags. Overriding with the
+            # lowercased project name would cause TaggedCommitVersionStrategy to find no tags.
             dotnet gitversion -config $GitVersionYaml -output file -outputfile $ProjectVersionFile `
-                -overrideconfig tag-prefix="$($Project.Name)" `
                 -overrideconfig major-version-bump-message="semver-$($Project.Name):\s*(breaking|major)" `
                 -overrideconfig minor-version-bump-message="semver-$($Project.Name):\s*(feature|minor)" `
                 -overrideconfig patch-version-bump-message="semver-$($Project.Name):\s*(fix|patch)" `
