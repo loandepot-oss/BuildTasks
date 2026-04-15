@@ -37,7 +37,7 @@ This directory contains comprehensive documentation designed for AI agents (like
 **Key Topics:**
 - Core tasks (CI, Build, Test, Publish, Pack)
 - .NET build tasks
-- Versioning tasks (GetVersion, GitVersion)
+- Versioning tasks (Get-Version, GitVersion)
 - Docker tasks
 - Test reporting tasks
 - SonarQube tasks
@@ -169,16 +169,16 @@ Invoke-Build
 Invoke-Build Build, Test
 
 # Publish artifacts
-Invoke-Build DotNetPublish
+Invoke-Build Publish-DotNet
 
 # Get version
-Invoke-Build GetVersion
+Invoke-Build Get-Version
 
 # List tasks
 Invoke-Build ?
 
 # Task details
-Invoke-Build ?? DotNetBuild
+Invoke-Build ?? Build-DotNet
 ```
 
 ## Quick Troubleshooting

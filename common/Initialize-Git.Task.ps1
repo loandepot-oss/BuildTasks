@@ -1,4 +1,4 @@
-Add-BuildTask GitInit @{
+Add-BuildTask Initialize-Git @{
     If = {
         -not (git config user.name) -or -not (git config user.email) -or ($script:GitUser -and $script:GitUser -ne (git config user.name))
     }

@@ -1,4 +1,4 @@
-Add-BuildTask DotNetTest @{
+Add-BuildTask Test-DotNet @{
     Inputs  = {
         $Projects = $dotnetTestProjects | ForEach-Object { Join-Path (Split-Path $dotnetSolution) $_ }
         $Projects
@@ -19,7 +19,7 @@ Add-BuildTask DotNetTest @{
             $TrxFiles | Select-Object -ExpandProperty FullName
         } else { $BuildRoot }
     }
-    Jobs    = "DotNetBuild", {
+    Jobs    = "Build-DotNet", {
         
         $local:options = @{
             "-logger"            = "trx" 
@@ -41,5 +41,5 @@ Add-BuildTask DotNetTest @{
             Write-Build Yellow "dotnet test $dotnetSolution --no-build $(($options.GetEnumerator().ForEach({"-$($_.key) $($_.value)"})) -join ' ')"
             dotnet test $dotnetSolution --no-build @options
         }
-    }, "DotNetTrx2JUnit"
+    }, "Convert-Trx2JUnit"
 }

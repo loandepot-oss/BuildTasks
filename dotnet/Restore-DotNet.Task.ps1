@@ -1,4 +1,4 @@
-Add-BuildTask DotNetRestore @{
+Add-BuildTask Restore-DotNet @{
     Inputs  = {
         $Projects = $dotnetProjects | ForEach-Object { Join-Path (Split-Path $dotnetSolution) $_ }
         $Projects
@@ -14,7 +14,7 @@ Add-BuildTask DotNetRestore @{
             Join-Path $script:dotnetOutputPath "obj/$ProjectName/project.assets.json"
         }
     }
-    Jobs = "DotNetToolRestore", {
+    Jobs = "Restore-DotNetTools", {
         $local:options = @{} + $script:dotnetOptions
         $NugetConfig = Get-ChildItem $BuildRoot -File | Where-Object { $_.Name -ieq "NuGet.config" }
         if ($NugetConfig) {

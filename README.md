@@ -37,16 +37,16 @@ LD.Platform.BuildTasks provides:
 Invoke-Build
 
 # Build only
-Invoke-Build DotNetBuild
+Invoke-Build Build-DotNet
 
 # Run tests
-Invoke-Build DotNetTest
+Invoke-Build Test-DotNet
 
 # Publish artifacts
-Invoke-Build DotNetPublish
+Invoke-Build Publish-DotNet
 
 # Create NuGet packages
-Invoke-Build DotNetPack
+Invoke-Build Pack-DotNet
 ```
 
 ## Documentation
@@ -71,9 +71,9 @@ LD.Platform.BuildTasks/
 ├── tasks/                          # Reusable Invoke-Build tasks
 │   ├── _BootStrap.ps1             # Dependency installation
 │   ├── _Initialize.ps1            # Build environment setup
-│   ├── DotNetBuild.Task.ps1       # .NET build task
-│   ├── DotNetTest.Task.ps1        # Test execution
-│   ├── DotNetPublish.Task.ps1     # Deployment artifacts
+│   ├── Build-DotNet.Task.ps1       # .NET build task
+│   ├── Test-DotNet.Task.ps1        # Test execution
+│   ├── Publish-DotNet.Task.ps1     # Deployment artifacts
 │   └── [30+ other tasks]
 ├── scripts/                        # Utility scripts
 ├── docs/                           # AI agent documentation

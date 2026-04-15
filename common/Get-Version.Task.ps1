@@ -2,7 +2,7 @@ $script:VersionCacheFile = "$Script:OutputPath/version.json"
 $script:Version = @{}
 
 <# NOTE: this version does not include support for multiple versions per-repo  #>
-Add-BuildTask GetVersion @{
+Add-BuildTask Get-Version @{
     If   = {
         $head = git rev-parse HEAD
         # If there's an existing GitVersion in output, load it
@@ -15,7 +15,7 @@ Add-BuildTask GetVersion @{
         # we can skip (return $false)
         return (${script:Version}.Sha -ne $head)
     }
-    Jobs = "GitInit", "DotNetToolRestore", {
+    Jobs = "Initialize-Git", "Restore-DotNetTools", {
         # Support a config file in the repo (BuildRoot) to override the one in here (PSScriptRoot)
         [string]$VersionConfig = Resolve-Path "$BuildRoot/GitVersion.y*ml", "$PSScriptRoot/GitVersion.y*ml" -ErrorAction Ignore
         | Select-Object -First 1

@@ -1,5 +1,5 @@
-Add-BuildTask DotNetPush @{
-    Jobs    = "DotNetPack", {
+Add-BuildTask Push-DotNet @{
+    Jobs    = "Pack-DotNet", {
         $Package = Get-ChildItem $script:DotNetPackRoot -Recurse -Filter "*.nupkg"
 
         if ($script:PushEnabled -and "$NuGetPublishKey") {

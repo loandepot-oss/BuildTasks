@@ -17,7 +17,7 @@ Add-BuildTask DotNetDockerBuild @{
             $BuildRoot
         }
     }
-    Jobs    = "GetVersion", "DotNetPublish", "ConnectAzACR", {
+    Jobs    = "Get-Version", "Publish-DotNet", "Connect-AzACR", {
         $script:DockerMetadataRoot = New-Item (Join-Path $script:OutputPath "docker") -ItemType Directory -Force -ErrorAction SilentlyContinue | Convert-Path
         $PublishedDockerfiles = Get-ChildItem $script:DotNetPublishRoot -Recurse -File -Filter "Dockerfile" -ErrorAction SilentlyContinue
         $RepoUrl = git config get remote.origin.url

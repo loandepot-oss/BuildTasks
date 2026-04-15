@@ -1,4 +1,4 @@
-Add-BuildTask DotNetToolRestore @{
+Add-BuildTask Restore-DotNetTools @{
     Jobs = {
         $DotNetToolManifest = @(
             Join-Path $BuildRoot .config/dotnet-tools.json

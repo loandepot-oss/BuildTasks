@@ -2,7 +2,7 @@
 .SYNOPSIS
     Helm build script — extends always.ps1 with Helm chart support.
 .EXAMPLE
-    Invoke-Build HelmBuild
+    Invoke-Build Build-Helm
 .NOTES
     0.6.0 - Split from build.example.ps1
 #>
@@ -46,15 +46,15 @@ Enter-Build {
 
 ## Helm aggregate tasks
 Add-BuildTask HelmCI @(
-    # In CI pipelines (or if you specify $Clean)
-    # Run the Clean task before the rest of the build tasks
-    if ($BuildSystem -ne "None" -or $Script:Clean) {
-        "Clean"
+    # In CI pipelines (or if you specify $Clean-Output)
+    # Run the Clean-Output task before the rest of the build tasks
+    if ($BuildSystem -ne "None" -or $Script:Clean-Output) {
+        "Clean-Output"
     }
-    "InstallRequiredModules"
-    "GetVersion"
-    "HelmBuild"
-    "HelmTest"
-    "HelmPack"
-    "HelmPush"
+    "Install-RequiredModules"
+    "Get-Version"
+    "Build-Helm"
+    "Test-Helm"
+    "Pack-Helm"
+    "Push-Helm"
 )

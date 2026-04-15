@@ -1,6 +1,6 @@
-Add-BuildTask HelmBuild @{
+Add-BuildTask Build-Helm @{
     # TODO: This desparately needs working inputs/outputs
-    jobs = "HelmInstall", "InstallGithubTools", "ConnectAzACR", {
+    jobs = "Install-Helm", "Install-GitHubTools", "Connect-AzACR", {
         foreach ($Chart in $script:HelmCharts) {
             Set-Location $Chart
             Write-Build Yellow "helm dependency build $Chart"

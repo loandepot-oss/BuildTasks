@@ -1,11 +1,11 @@
-Add-BuildTask HelmTest @{
+Add-BuildTask Test-Helm @{
     Inputs  = { Get-ChildItem $script:HelmCharts -File -Recurse }
     Outputs = {
         foreach ($chart in $script:HelmCharts) {
             Join-Path $script:helmOutputPath "$($Chart.Name)-compiled.yaml"
         }
     }
-    Jobs    = "HelmBuild", {
+    Jobs    = "Build-Helm", {
         # helm lint requires the chart directory, not the chart.yaml file
         Set-Location $script:HelmChartRoot
         New-Item $script:helmOutputPath -ItemType Directory -Force -ErrorAction SilentlyContinue | Out-Null
@@ -25,7 +25,7 @@ Add-BuildTask HelmTest @{
                 Write-Build Yellow "kubeconform not found, attempting installation..."
                 &(Join-Path $script:BuildTaskScriptsDirectory "Install-GithubRelease.ps1") -Org "yannh" -Repo "kubeconform" -Verbose -ErrorAction SilentlyContinue
             }
-            # TODO: Why is this here? This should be handled by InstallGithubTools
+            # TODO: Why is this here? This should be handled by Install-GitHubTools
             Write-Build Yellow "kubeconform -strict -ignore-missing-schemas -schema-location default -schema-location 'https://raw.githubusercontent.com/datreeio/CRDs-catalog/main/{{.Group}}/{{.ResourceKind}}_{{.ResourceAPIVersion}}.json' "-verbose" -output pretty $CompiledOutput"
             Invoke-Native {
                 kubeconform -strict -ignore-missing-schemas -schema-location default -schema-location 'https://raw.githubusercontent.com/datreeio/CRDs-catalog/main/{{.Group}}/{{.ResourceKind}}_{{.ResourceAPIVersion}}.json' "-verbose" -output pretty $CompiledOutput

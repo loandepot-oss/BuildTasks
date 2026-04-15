@@ -1,5 +1,5 @@
 
-Add-BuildTask UniversalPackagePack @{
+Add-BuildTask Pack-UniversalPackage @{
     Inputs  = { 
         $Projects = $dotnetProjects | ForEach-Object { Join-Path (Split-Path $dotnetSolution) $_ }
         
@@ -24,7 +24,7 @@ Add-BuildTask UniversalPackagePack @{
         }
     }
     # Requires dotnetpublish but future state this task should be able to publish any library (python, npm, whatever). These tasks were just initially written for dotnet projects
-    jobs    = 'DotNetPublish', {
+    jobs    = 'Publish-DotNet', {
         $VersionInfo = Get-Content (Join-Path $script:OutputPath version.json) | ConvertFrom-Json
         $script:UniversalPackageRoot = New-Item $script:UniversalPackageRoot -ItemType Directory -Force -ErrorAction SilentlyContinue | Convert-Path
         Get-ChildItem $script:DotNetPublishRoot -Directory | ForEach-Object {

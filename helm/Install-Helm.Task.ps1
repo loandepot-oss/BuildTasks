@@ -1,5 +1,5 @@
 # TODO: This task needs to install helm on linux and windows, in CI or in local
-Add-BuildTask HelmInstall @{
+Add-BuildTask Install-Helm @{
     If   = { $script:ChartName -and $script:BuildSystem -ne "None" }
     Jobs = {
         # Install Helm binary if not available (pipeline/Linux)

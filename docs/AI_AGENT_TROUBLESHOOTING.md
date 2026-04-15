@@ -209,7 +209,7 @@ $nuget.configuration.packageSources.add.Count
 
 **Symptom:**
 ```
-Invoke-Build DotNetTest
+Invoke-Build Test-DotNet
 # Output: Skipping empty input
 ```
 
@@ -442,7 +442,7 @@ Get-ChildItem -Recurse -Filter *Test*.csproj | ForEach-Object {
 Remove `IsPackable` and `IsPublishable` from test projects (defaults to False).
 
 **For Microsoft.NET.Sdk.Web test projects:**
-The build system automatically handles this in `DotNetPublish` task by temporarily removing them from solution.
+The build system automatically handles this in `Publish-DotNet` task by temporarily removing them from solution.
 
 ---
 
@@ -483,7 +483,7 @@ RUN dotnet restore
 
 **Ensure publish runs first:**
 ```powershell
-Invoke-Build DotNetPublish
+Invoke-Build Publish-DotNet
 # Then build Docker image from Output/<Solution>/publish/<Project>/
 ```
 
@@ -607,7 +607,7 @@ chmod +x build.build.ps1
 ### Issue: Push Tasks Not Running
 
 **Symptom:**
-`DotNetPush` or `HelmPush` tasks are skipped.
+`Push-DotNet` or `Push-Helm` tasks are skipped.
 
 **Cause:**
 `$PushEnabled` is false (not in CI or not on main/release/hotfix branch).
@@ -667,7 +667,7 @@ dotnet restore --disable-parallel  # Disable if causing issues
 **Check incremental build:**
 ```powershell
 # Should see "Skipping task" for unchanged projects
-Invoke-Build DotNetBuild -Verbose
+Invoke-Build Build-DotNet -Verbose
 ```
 
 **Build specific projects:**
@@ -695,7 +695,7 @@ Invoke-Build -Verbose
 Invoke-Build ?
 
 # Show specific task details
-Invoke-Build ?? DotNetBuild
+Invoke-Build ?? Build-DotNet
 ```
 
 ### Verify Output Paths
@@ -760,9 +760,9 @@ Implement one step at a time:
 
 ```powershell
 # After each change
-Invoke-Build DotNetRestore
-Invoke-Build DotNetBuild
-Invoke-Build DotNetTest
+Invoke-Build Restore-DotNet
+Invoke-Build Build-DotNet
+Invoke-Build Test-DotNet
 
 # Check outputs
 Get-ChildItem Output -Recurse

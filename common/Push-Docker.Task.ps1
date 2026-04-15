@@ -1,4 +1,4 @@
-Add-BuildTask DockerPush @{
+Add-BuildTask Push-Docker @{
     Inputs  = {
         # Docker metadata files created by DockerBuild task
         $MetadataFiles = Get-ChildItem (Join-Path $script:OutputPath "docker") -Filter "*-metadata.json" -ErrorAction SilentlyContinue
@@ -22,7 +22,7 @@ Add-BuildTask DockerPush @{
             $BuildRoot
         }
     }
-    Jobs    = "ConnectAzACR", {
+    Jobs    = "Connect-AzACR", {
         if ($script:PushEnabled) {
             $script:DockerMetadataRoot = Join-Path $script:OutputPath "docker"
 

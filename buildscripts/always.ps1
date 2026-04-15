@@ -146,10 +146,10 @@ Enter-Build {
     New-Item -Type Directory -Path $OutputPath -Force | Out-Null
 
     $Script:TestResultsRoot = $script:TestResultsRoot ??
-        $Env:TEST_ROOT ?? # I set this for earthly
-        $Env:COMMON_TESTRESULTSDIRECTORY ?? # Azure
-        $Env:TEST_RESULTS_DIRECTORY ??
-        (Join-Path $OutputPath testresults)
+    $Env:TEST_ROOT ?? # I set this for earthly
+    $Env:COMMON_TESTRESULTSDIRECTORY ?? # Azure
+    $Env:TEST_RESULTS_DIRECTORY ??
+    (Join-Path $OutputPath testresults)
 
     $Script:TempDirectory = @(Get-Content Env:AGENT_TEMPDIRECTORY, Env:COMMON_TESTRESULTSDIRECTORY, Env:TEMP, Env:TMP -ErrorAction Ignore) |
         Where-Object { Test-Path $_ } |
@@ -167,9 +167,9 @@ Enter-Build {
 
     $script:UniversalPackageRoot ??= Join-Path $script:OutputPath universal
 
-    # Allow a -Clean switch to add the "Clean" task on the front
-    if ($Clean -and -not ($BuildTask -eq "Clean")) {
-        $BuildTask = @("Clean") + $BuildTask
+    # Allow a -Clean switch to add the "Clean-Output" task on the front
+    if ($Clean -and -not ($BuildTask -eq "Clean-Output")) {
+        $BuildTask = @("Clean-Output") + $BuildTask
     }
 
     Write-Build Cyan "  Output [$OutputPath]"

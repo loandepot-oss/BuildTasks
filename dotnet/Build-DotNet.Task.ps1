@@ -1,4 +1,4 @@
-Add-BuildTask DotNetBuild @{
+Add-BuildTask Build-DotNet @{
     Inputs  = {
         $Projects = $dotnetProjects | ForEach-Object { Join-Path (Split-Path $dotnetSolution) $_ }
         $Projects
@@ -28,7 +28,7 @@ Add-BuildTask DotNetBuild @{
             $DllPath
         }
     }
-    Jobs    = "DotNetRestore", "GetVersion", {
+    Jobs    = "Restore-DotNet", "Get-Version", {
         $Name = (Split-Path $dotnetSolution -LeafBase).ToLower()
         
         $local:options = @{

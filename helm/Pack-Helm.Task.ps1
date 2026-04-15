@@ -1,11 +1,11 @@
-Add-BuildTask HelmPack @{
+Add-BuildTask Pack-Helm @{
     Inputs  = { Get-ChildItem $script:HelmCharts -File -Recurse }
     Outputs = {
         foreach ($Chart in $script:HelmCharts) {
             Join-Path $Chart.FullName "$($Chart.Name)-$($script:Version.SemVer).tgz"
         }
     }
-    Jobs    = "GetVersion", "HelmTest", {
+    Jobs    = "Get-Version", "Test-Helm", {
         foreach ($Chart in $script:HelmCharts) {
             $Destination = Join-Path $script:helmOutputPath $Chart.Name
             New-Item $Destination -ItemType Directory -Force -ErrorAction SilentlyContinue | Out-Null

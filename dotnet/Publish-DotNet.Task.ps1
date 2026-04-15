@@ -1,4 +1,4 @@
-Add-BuildTask DotNetPublish @{
+Add-BuildTask Publish-DotNet @{
     Inputs  = {
         $Projects = $dotnetProjects | ForEach-Object { Join-Path (Split-Path $dotnetSolution) $_ }
         
@@ -33,7 +33,7 @@ Add-BuildTask DotNetPublish @{
             }
         }
     }
-    Jobs = "DotNetBuild", {
+    Jobs = "Build-DotNet", {
         #! This handles a known issue with dotnet: any csproj identifying itself as Microsoft.NET.Sdk.Web will ALWAYS be published, even if IsPublishable is set to false
         $script:ProjectsToIgnore = @()
         foreach ($Proj in $dotnetProjects) {          

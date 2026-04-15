@@ -82,17 +82,17 @@ Parameter discovery order (depth-first recursion):
 ┌─────────────────────────────────────────────────────────────────────┐
 │ PARAMETER DISCOVERY (depth-first)                                   │
 │                                                                     │
-│  1. always.ps1     → $Clean, $CollectCoverage                      │
-│  2. helm.ps1       → $HelmChartRoot, $ChartName                    │
-│  3. always.ps1     → $Clean, $CollectCoverage      (same, no-op)   │
-│  4. dotnet.ps1     → $Configuration, $Solution, $dotnetSolution,   │
+│  1. always.ps1     → $Clean, $CollectCoverage                       │
+│  2. helm.ps1       → $HelmChartRoot, $ChartName                     │
+│  3. always.ps1     → $Clean, $CollectCoverage      (same, no-op)    │
+│  4. dotnet.ps1     → $Configuration, $Solution, $dotnetSolution,    │
 │                      $dotnetOptions,                                │
-│                      $TargetFramework = "net10.0",  ← registered   │
+│                      $TargetFramework = "net10.0",  ← registered    │
 │                      $TargetRuntime                                 │
-│  5. extend.build.ps1 → $TargetFramework = "net8.0" ← OVERWRITES!  │
+│  5. extend.build.ps1 → $TargetFramework = "net8.0" ← OVERWRITES!    │
 │                                                                     │
 │  Final param dictionary for $TargetFramework:                       │
-│    default = "net8.0" (from extend.build.ps1, the last writer)     │
+│    default = "net8.0" (from extend.build.ps1, the last writer)      │
 └─────────────────────────────────────────────────────────────────────┘
 ```
 
@@ -351,7 +351,7 @@ Each **task** remembers which BB defined it (stored in `$Task.B1`). When a task 
 │  Task "Build" (defined in extend.build.ps1 → BB[4])               │
 │  │  $BuildRoot = ...EnterprisePlatformServices.API\                │
 │  │                                                                  │
-│  ├─► Task "DotNetBuild" (imported by always.ps1 → BB[0])          │
+│  ├─► Task "Build-DotNet" (imported by always.ps1 → BB[0])          │
 │  │   $BuildRoot = ...EnterprisePlatformServices.API\ (redirected) │
 │  │   Enter-BuildTask from BB[0] runs (if defined)                  │
 │  │   Exit-BuildTask  from BB[0] runs (if defined)                  │
@@ -421,8 +421,8 @@ Every time Invoke-Build touches your script — even just to list tasks (`??`), 
 │  │  Set-BuildHeader { ... }               ← cosmetic             │ │
 │  │                                                                │ │
 │  │  # Task definitions                                            │ │
-│  │  Add-BuildTask DotNetBuild @{ If = { $script:dotnetSolution } │ │
-│  │  Add-BuildTask HelmPack @{ If = { $script:ChartName } }  │ │
+│  │  Add-BuildTask Build-DotNet @{ If = { $script:dotnetSolution } │ │
+│  │  Add-BuildTask Pack-Helm @{ If = { $script:ChartName } }  │ │
 │  │                                                                │ │
 │  └────────────────────────────────────────────────────────────────┘ │
 │                                                                     │
@@ -496,7 +496,7 @@ Each script registers its own `Enter-Build` block. They run **in inheritance ord
 │     ▼                                                               │
 │     BB[4] extend.build.ps1: (no Enter-Build — nothing to do)       │
 │                                                                     │
-│  4. RUN tasks: Build → DotNetBuild → ...                           │
+│  4. RUN tasks: Build → Build-DotNet → ...                           │
 │                                                                     │
 │  5. RUN Exit-Build blocks (REVERSE order):                          │
 │     BB[4] extend.build.ps1  → (none)                               │
@@ -530,10 +530,10 @@ Because task `If` conditions are evaluated **at task definition time** (during l
 └─────────────────────────────────────────────────────────────────────┘
 
 # WRONG — evaluates to $null during loading, task always skips:
-Add-BuildTask InstallGitHubTools @{ If = $script:GHTools.Count -gt 0 }
+Add-BuildTask Install-GitHubTools @{ If = $script:GHTools.Count -gt 0 }
 
 # RIGHT — deferred to runtime, evaluates after Enter-Build sets $GHTools:
-Add-BuildTask InstallGitHubTools @{ If = { $script:GHTools.Count -gt 0 } }
+Add-BuildTask Install-GitHubTools @{ If = { $script:GHTools.Count -gt 0 } }
 ```
 
 ### What Goes Where — Decision Guide

@@ -1,4 +1,4 @@
-Add-BuildTask ConnectAzACR @{
+Add-BuildTask Connect-AzACR @{
     Jobs = {
         if ($env:AZURE_ACCESS_TOKEN) {
             # Pipeline path: use the OIDC plugin token directly
@@ -18,7 +18,7 @@ Add-BuildTask ConnectAzACR @{
         } else {
             # Local path: use Az context via Connect-AzContainerRegistry
             if ($null -eq (Get-AzContext -ErrorAction SilentlyContinue)) {
-                throw "No AZURE_ACCESS_TOKEN and no Az context. Run ConnectAzAccount first or provide AZURE_ACCESS_TOKEN."
+                throw "No AZURE_ACCESS_TOKEN and no Az context. Run Connect-AzAccount first or provide AZURE_ACCESS_TOKEN."
             }
             Write-Build Yellow "Connect-AzContainerRegistry -Name $($script:ACRName)"
             Connect-AzContainerRegistry -Name $script:ACRName

@@ -17,23 +17,23 @@ param(
     # Solution to build — accepts a name, a glob pattern, or a path (relative or full) to a .sln file.
     [ArgumentCompleter({
         param($commandName, $parameterName, $wordToComplete, $commandAst, $fakeBoundParameters)
-        # TODO: See if we can use the argument completer described here: 
-        # https://github.com/nightroman/Invoke-Build/blob/main/Docs/Argument-Completers.md
-        # Because this doesn't work with the extends pattern
-        Get-ChildItem -Path $PSScriptRoot -Filter *.sln |
-            Split-Path -LeafBase |
-            Where-Object { $_ -like "*$wordToComplete*" } |
-            ForEach-Object { [System.Management.Automation.CompletionResult]::new($_, $_, 'ParameterValue', $_) }
-    })]
+            # TODO: See if we can use the argument completer described here:
+            # https://github.com/nightroman/Invoke-Build/blob/main/Docs/Argument-Completers.md
+            # Because this doesn't work with the extends pattern
+            Get-ChildItem -Path $PSScriptRoot -Filter *.sln |
+                Split-Path -LeafBase |
+                Where-Object { $_ -like "*$wordToComplete*" } |
+                ForEach-Object { [System.Management.Automation.CompletionResult]::new($_, $_, 'ParameterValue', $_) }
+        })]
     [Parameter(Position = 0)]
     [ValidateScript({
-        if ($_ -match '[\\/]') {
-            (Test-Path $_ -IsValid) -and ($_ -ilike '*.sln') 
-        } else {
-            # Name or glob (e.g. "LD.EPS", "*", "*.sln")
-            $true
-        }
-    })]
+            if ($_ -match '[\\/]') {
+                (Test-Path $_ -IsValid) -and ($_ -ilike '*.sln')
+            } else {
+                # Name or glob (e.g. "LD.EPS", "*", "*.sln")
+                $true
+            }
+        })]
     [string]$Solution = "*",
 
     # Further options to pass to dotnet
@@ -44,10 +44,10 @@ param(
 
     # Sets framework for solution, included in build output path
     [ValidatePattern('^net\d+\.\d+$')]
-    $TargetFramework="net10.0",
+    $TargetFramework = "net10.0",
 
     # Sets runtime for solution, included in build output path
-    [ValidateSet('linux-x64','win-x64','any')]
+    [ValidateSet('linux-x64', 'win-x64', 'any')]
     $TargetRuntime
 )
 
@@ -123,28 +123,28 @@ Enter-Build {
     Write-Build Cyan "  UPackPublishUri: $UPackPublishUri"
     Write-Build Cyan "  UPackFeed: $UPackFeed"
 
-    # If the only (or last) task is "Clean" then add on DotNetClean
-    if (@($BuildTask)[-1] -eq "Clean") {
-        $BuildTask = @("Clean", "DotNetClean")
+    # If the only (or last) task is "Clean-Output" then add on Clean-DotNet
+    if (@($BuildTask)[-1] -eq "Clean-Output") {
+        $BuildTask = @("Clean-Output", "Clean-DotNet")
     }
-    
+
 }
 #endregion
 ## DotNet aggregate tasks
 Add-BuildTask DotNetCI @(
     # In CI pipelines (or if you specify $Clean)
-    # Run the Clean task before the rest of the build tasks
+    # Run the Clean-Output task before the rest of the build tasks
     if ($BuildSystem -ne "None" -or $Script:Clean) {
-        "Clean"
+        "Clean-Output"
     }
-    "DotNetRestore"
-    "DotNetToolRestore"
-    "GetVersion"
-    "DotNetBuild"
-    "DotNetTest"
-    "DotNetTrx2JUnit"
-    "ReportGenerator"
-    "DotNetPack"
-    "DotNetPush"
-    "DotNetPublish"
+    "Restore-DotNet"
+    "Restore-DotNetTools"
+    "Get-Version"
+    "Build-DotNet"
+    "Test-DotNet"
+    "Convert-Trx2JUnit"
+    "Convert-Coverage"
+    "Pack-DotNet"
+    "Push-DotNet"
+    "Publish-DotNet"
 )

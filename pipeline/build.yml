@@ -28,12 +28,12 @@ jobs:
       displayName: 'Bootstrap'
 
     - pwsh: |
-        Invoke-Build GetVersion
+        Invoke-Build Get-Version
       workingDirectory: $(Pipeline.Workspace)/$(repoPath)
-      displayName: 'GetVersion'
+      displayName: 'Get-Version'
 
     - pwsh: |
-        Invoke-Build TagSource
+        Invoke-Build Tag-Source
       workingDirectory: $(Pipeline.Workspace)/$(repoPath)
-      displayName: 'TagSource'
+      displayName: 'Tag-Source'
       condition: eq(variables['Build.SourceBranch'], 'refs/heads/main')

@@ -1,4 +1,4 @@
-Add-BuildTask InstallRequiredModules @{
+Add-BuildTask Install-RequiredModules @{
     If      = { Test-Path $BuildRoot/RequiredModules.psd1 }
     Inputs  = { "$BuildRoot/RequiredModules.psd1" }
     Outputs = { "$OutputPath/RequiredModules.psd1" }

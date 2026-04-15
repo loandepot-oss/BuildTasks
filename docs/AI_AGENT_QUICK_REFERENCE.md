@@ -33,10 +33,10 @@ C:\LDX\
 Invoke-Build
 
 # Build only
-Invoke-Build DotNetBuild
+Invoke-Build Build-DotNet
 
 # Build with clean
-Invoke-Build -Clean
+Invoke-Build -Clean-Output
 
 # Build specific configuration
 Invoke-Build -Configuration Debug
@@ -49,33 +49,33 @@ Invoke-Build Build, Test
 
 ```powershell
 # Run tests
-Invoke-Build DotNetTest
+Invoke-Build Test-DotNet
 
 # Run tests with coverage
-Invoke-Build DotNetTest -CollectCoverage
+Invoke-Build Test-DotNet -CollectCoverage
 
 # Generate coverage report
-Invoke-Build ReportGenerator
+Invoke-Build Convert-Coverage
 ```
 
 ### Publishing & Packaging
 
 ```powershell
 # Publish deployment artifacts
-Invoke-Build DotNetPublish
+Invoke-Build Publish-DotNet
 
 # Create NuGet packages
-Invoke-Build DotNetPack
+Invoke-Build Pack-DotNet
 
 # Push packages (CI only)
-Invoke-Build DotNetPush
+Invoke-Build Push-DotNet
 ```
 
 ### Versioning
 
 ```powershell
 # Get version
-Invoke-Build GetVersion
+Invoke-Build Get-Version
 
 # Access version in script
 $script:Version.FullSemVer
@@ -89,13 +89,13 @@ $script:Version.InformationalVersion
 Invoke-Build ?
 
 # Show task details
-Invoke-Build ?? DotNetBuild
+Invoke-Build ?? Build-DotNet
 
 # Verbose output
 Invoke-Build -Verbose
 
 # Dry run
-Invoke-Build DotNetBuild -WhatIf
+Invoke-Build Build-DotNet -WhatIf
 ```
 
 ## File Templates
@@ -150,16 +150,16 @@ foreach($taskDir in $Tasks) {
 <Project>
   <PropertyGroup>
     <SolutionName Condition="'$(SolutionName)' == ''">shared</SolutionName>
-    
+
     <RootOutputPath Condition="'$(LDBUILD_BINARIESDIRECTORY)' == ''">$(MSBuildThisFileDirectory)Output/$(SolutionName)/</RootOutputPath>
     <RootOutputPath Condition="'$(LDBUILD_BINARIESDIRECTORY)' != ''">$(LDBUILD_BINARIESDIRECTORY)/$(SolutionName)/</RootOutputPath>
-    
+
     <BaseOutputPath>$(RootOutputPath)bin/$(MSBuildProjectName)</BaseOutputPath>
     <BaseIntermediateOutputPath>$(RootOutputPath)obj/$(MSBuildProjectName)</BaseIntermediateOutputPath>
     <PublishDir>$(RootOutputPath)publish/$(MSBuildProjectName)</PublishDir>
-    
+
     <RuntimeIdentifier Condition="'$(LDBUILD_TARGET_RUNTIME)' != ''">$(LDBUILD_TARGET_RUNTIME)</RuntimeIdentifier>
-    
+
     <IsPackable>False</IsPackable>
     <IsPublishable>False</IsPublishable>
   </PropertyGroup>
@@ -170,9 +170,9 @@ foreach($taskDir in $Tasks) {
 
 ```xml
 <Project>
-  <Import Project="$([MSBuild]::GetPathOfFileAbove('Directory.Build.props', '$(MSBuildThisFileDirectory)../'))" 
+  <Import Project="$([MSBuild]::GetPathOfFileAbove('Directory.Build.props', '$(MSBuildThisFileDirectory)../'))"
           Condition="'' != $([MSBuild]::GetPathOfFileAbove('Directory.Build.props', '$(MSBuildThisFileDirectory)../'))" />
-  
+
   <!-- Subdirectory-specific properties -->
   <PropertyGroup>
     <Nullable>enable</Nullable>
@@ -305,25 +305,25 @@ Output/
 
 ```
 CI
-├── Clean (if in CI or -Clean)
-├── DotNetRestore
-├── DotNetToolRestore
-├── GetVersion
+├── Clean-Output (if in CI or -Clean specified)
+├── Restore-DotNet
+├── Restore-DotNetTools
+├── Get-Version
 │   ├── InstallGitVersion
-│   └── GitInit
-├── DotNetBuild
-│   ├── DotNetRestore
-│   └── GetVersion
-├── DotNetTest
-│   └── DotNetBuild
-├── DotNetTrx2JUnit
-├── ReportGenerator
-├── DotNetPack
-│   └── DotNetBuild
-├── DotNetPush (CI only)
-│   └── DotNetPack
-└── DotNetPublish
-    └── DotNetBuild
+│   └── Initialize-Git
+├── Build-DotNet
+│   ├── Restore-DotNet
+│   └── Get-Version
+├── Test-DotNet
+│   └── Build-DotNet
+├── Convert-Trx2JUnit
+├── Convert-Coverage
+├── Pack-DotNet
+│   └── Build-DotNet
+├── Push-DotNet (CI only)
+│   └── Pack-DotNet
+└── Publish-DotNet
+    └── Build-DotNet
 ```
 
 ## GitVersion Commit Messages
@@ -375,7 +375,7 @@ Get-ChildItem -Recurse -Filter *.csproj | ForEach-Object {
 # Check for legacy dependencies
 Get-ChildItem -Recurse -Filter *.csproj | ForEach-Object {
     $content = Get-Content $_.FullName -Raw
-    if ($content -match 'LD\.Common\.AspNetCore.*["\s]2\.' -or 
+    if ($content -match 'LD\.Common\.AspNetCore.*["\s]2\.' -or
         $content -match 'Moq.*["\s][1-4]\.') {
         $_.FullName
     }
@@ -421,9 +421,9 @@ dotnet list package --vulnerable
 - [ ] Test each task individually
 
 ### Validation
-- [ ] `Invoke-Build DotNetRestore` succeeds
-- [ ] `Invoke-Build DotNetBuild` succeeds
-- [ ] `Invoke-Build DotNetTest` succeeds
+- [ ] `Invoke-Build Restore-DotNet` succeeds
+- [ ] `Invoke-Build Build-DotNet` succeeds
+- [ ] `Invoke-Build Test-DotNet` succeeds
 - [ ] Output/ directory created correctly
 - [ ] version.json generated
 - [ ] Test results in testresults/
@@ -498,11 +498,11 @@ jobs:
     - uses: actions/checkout@v3
       with:
         fetch-depth: 0  # Full history for GitVersion
-    
+
     - uses: actions/setup-dotnet@v3
       with:
         dotnet-version: '8.x'
-    
+
     - name: Build
       run: pwsh ./build.build.ps1 -Configuration Release
 ```
@@ -516,7 +516,7 @@ jobs:
   <packageSource key="nuget.org">
     <package pattern="*" />
   </packageSource>
-  
+
   <!-- Internal packages -->
   <packageSource key="LDTS">
     <package pattern="LD.*" />

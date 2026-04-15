@@ -26,8 +26,8 @@ Invoke-Build -Configuration Debug -Clean
 
 Tasks automatically run their dependencies. For example:
 ```powershell
-Invoke-Build DotNetTest
-# Automatically runs: DotNetRestore → GetVersion → DotNetBuild → DotNetTest
+Invoke-Build Test-DotNet
+# Automatically runs: Restore-DotNet → Get-Version → Build-DotNet → Test-DotNet
 ```
 
 ## Core Tasks
@@ -39,17 +39,17 @@ Invoke-Build DotNetTest
 **Dependencies:**
 ```
 CI
-├── Clean (if $BuildSystem != "None" or $Clean)
-├── DotNetRestore
-├── DotNetToolRestore
-├── GetVersion
-├── DotNetBuild
-├── DotNetTest
-├── DotNetTrx2JUnit
-├── ReportGenerator
-├── DotNetPack
-├── DotNetPush
-└── DotNetPublish
+├── Clean-Output (if $BuildSystem != "None" or $Clean)
+├── Restore-DotNet
+├── Restore-DotNetTools
+├── Get-Version
+├── Build-DotNet
+├── Test-DotNet
+├── Convert-Trx2JUnit
+├── Convert-Coverage
+├── Pack-DotNet
+├── Push-DotNet
+└── Publish-DotNet
 ```
 
 **When to use:**
@@ -66,9 +66,9 @@ Invoke-Build CI
 
 ## .NET Build Tasks
 
-### DotNetRestore
+### Restore-DotNet
 
-**File:** `tasks/DotNetRestore.Task.ps1`
+**File:** `tasks/Restore-DotNet.Task.ps1`
 
 **Purpose:** Restores NuGet packages for the solution
 
@@ -99,18 +99,18 @@ dotnet restore $dotnetSolution @options
 
 **Example:**
 ```powershell
-Invoke-Build DotNetRestore
+Invoke-Build Restore-DotNet
 ```
 
 ---
 
-### DotNetBuild
+### Build-DotNet
 
-**File:** `tasks/DotNetBuild.Task.ps1`
+**File:** `tasks/Build-DotNet.Task.ps1`
 
 **Purpose:** Compiles all projects in the solution
 
-**Dependencies:** `DotNetRestore`, `GetVersion`
+**Dependencies:** `Restore-DotNet`, `Get-Version`
 
 **Condition:** Only runs if `$dotnetSolution` is set
 
@@ -137,18 +137,18 @@ dotnet build $dotnetSolution --no-restore -configuration $Configuration -p:Versi
 
 **Example:**
 ```powershell
-Invoke-Build DotNetBuild
+Invoke-Build Build-DotNet
 ```
 
 ---
 
-### DotNetTest
+### Test-DotNet
 
-**File:** `tasks/DotNetTest.Task.ps1`
+**File:** `tasks/Test-DotNet.Task.ps1`
 
 **Purpose:** Runs unit tests and generates test results
 
-**Dependencies:** `DotNetBuild`
+**Dependencies:** `Build-DotNet`
 
 **Condition:** Only runs if `$dotnetSolution` is set
 
@@ -182,19 +182,19 @@ dotnet coverage collect "dotnet test $dotnetSolution --no-build ..." --output "$
 
 **Example:**
 ```powershell
-Invoke-Build DotNetTest
-Invoke-Build DotNetTest -CollectCoverage
+Invoke-Build Test-DotNet
+Invoke-Build Test-DotNet -CollectCoverage
 ```
 
 ---
 
-### DotNetPublish
+### Publish-DotNet
 
-**File:** `tasks/DotNetPublish.Task.ps1`
+**File:** `tasks/Publish-DotNet.Task.ps1`
 
 **Purpose:** Creates deployment artifacts for publishable projects
 
-**Dependencies:** `DotNetBuild`
+**Dependencies:** `Build-DotNet`
 
 **Condition:** Only runs if `$dotnetSolution` is set
 
@@ -240,18 +240,18 @@ Output/<Solution>/publish/<ProjectName>/
 
 **Example:**
 ```powershell
-Invoke-Build DotNetPublish
+Invoke-Build Publish-DotNet
 ```
 
 ---
 
-### DotNetPack
+### Pack-DotNet
 
-**File:** `tasks/DotNetPack.Task.ps1`
+**File:** `tasks/Pack-DotNet.Task.ps1`
 
 **Purpose:** Creates NuGet packages for packable projects
 
-**Dependencies:** `DotNetBuild`
+**Dependencies:** `Build-DotNet`
 
 **Condition:** Only runs if `$dotnetSolution` is set
 
@@ -284,18 +284,18 @@ dotnet pack $dotnetSolution --no-build --no-restore -configuration $Configuratio
 
 **Example:**
 ```powershell
-Invoke-Build DotNetPack
+Invoke-Build Pack-DotNet
 ```
 
 ---
 
-### DotNetPush
+### Push-DotNet
 
-**File:** `tasks/DotNetPush.Task.ps1`
+**File:** `tasks/Push-DotNet.Task.ps1`
 
 **Purpose:** Pushes NuGet packages to feed
 
-**Dependencies:** `DotNetPack`
+**Dependencies:** `Pack-DotNet`
 
 **Condition:** Only runs if `$PushEnabled` is true (CI builds on main/release/hotfix branches)
 
@@ -318,14 +318,14 @@ dotnet nuget push "$DotNetPackRoot/*.nupkg" --source $NuGetPublishUri --api-key 
 **Example:**
 ```powershell
 # Only works in CI on main/release/hotfix branches
-Invoke-Build DotNetPush
+Invoke-Build Push-DotNet
 ```
 
 ---
 
-### DotNetClean
+### Clean-DotNet
 
-**File:** `tasks/DotNetClean.Task.ps1`
+**File:** `tasks/Clean-DotNet.Task.ps1`
 
 **Purpose:** Cleans build outputs via `dotnet clean`
 
@@ -344,14 +344,14 @@ dotnet clean $dotnetSolution -configuration $Configuration
 
 **Example:**
 ```powershell
-Invoke-Build DotNetClean
+Invoke-Build Clean-DotNet
 ```
 
 ---
 
-### DotNetToolRestore
+### Restore-DotNetTools
 
-**File:** `tasks/DotNetToolRestore.Task.ps1`
+**File:** `tasks/Restore-DotNetTools.Task.ps1`
 
 **Purpose:** Restores .NET local tools from `dotnet-tools.json`
 
@@ -376,18 +376,18 @@ dotnet tool restore
 
 **Example:**
 ```powershell
-Invoke-Build DotNetToolRestore
+Invoke-Build Restore-DotNetTools
 ```
 
 ---
 
-### DotNetTrx2JUnit
+### Convert-Trx2JUnit
 
-**File:** `tasks/DotNetTrx2JUnit.Task.ps1`
+**File:** `tasks/Convert-Trx2JUnit.Task.ps1`
 
 **Purpose:** Converts TRX test results to JUnit format
 
-**Dependencies:** None (typically called after `DotNetTest`)
+**Dependencies:** None (typically called after `Test-DotNet`)
 
 **Condition:** Only runs if `.trx` files exist in `$TestResultsRoot`
 
@@ -401,20 +401,20 @@ Invoke-Build DotNetToolRestore
 
 **Example:**
 ```powershell
-Invoke-Build DotNetTest, DotNetTrx2JUnit
+Invoke-Build Test-DotNet, Convert-Trx2JUnit
 ```
 
 ---
 
 ## Versioning Tasks
 
-### GetVersion
+### Get-Version
 
-**File:** `tasks/GetVersion.Task.ps1`
+**File:** `tasks/Get-Version.Task.ps1`
 
 **Purpose:** Generates semantic version using GitVersion
 
-**Dependencies:** `InstallGitVersion`, `GitInit`
+**Dependencies:** `InstallGitVersion`, `Initialize-Git`
 
 **Outputs:**
 - `$script:Version` object with version properties
@@ -452,9 +452,9 @@ $script:Version = @{
 ```
 
 **Version usage:**
-- `DotNetBuild` applies version to assemblies
-- `DotNetPack` applies version to NuGet packages
-- `DotNetPublish` includes version in artifacts
+- `Build-DotNet` applies version to assemblies
+- `Pack-DotNet` applies version to NuGet packages
+- `Publish-DotNet` includes version in artifacts
 
 **When to use:**
 - Before building
@@ -463,7 +463,7 @@ $script:Version = @{
 
 **Example:**
 ```powershell
-Invoke-Build GetVersion
+Invoke-Build Get-Version
 # Access version: $script:Version.FullSemVer
 ```
 
@@ -471,7 +471,7 @@ Invoke-Build GetVersion
 
 ### InstallGitVersion
 
-**File:** `tasks/GetVersion.Task.ps1` (internal task)
+**File:** `tasks/Get-Version.Task.ps1` (internal task)
 
 **Purpose:** Ensures GitVersion tool is available
 
@@ -481,13 +481,13 @@ Invoke-Build GetVersion
 - Falls back to global install if needed
 
 **When to use:**
-- Automatically called by `GetVersion`
+- Automatically called by `Get-Version`
 
 ---
 
-### GitInit
+### Initialize-Git
 
-**File:** `tasks/GitInit.Task.ps1`
+**File:** `tasks/Initialize-Git.Task.ps1`
 
 **Purpose:** Initializes git repository if needed
 
@@ -497,7 +497,7 @@ Invoke-Build GetVersion
 - Required for GitVersion to work
 
 **When to use:**
-- Automatically called by `GetVersion`
+- Automatically called by `Get-Version`
 - In fresh clones or new repositories
 
 ---
@@ -510,7 +510,7 @@ Invoke-Build GetVersion
 
 **Purpose:** Builds Docker images from published artifacts
 
-**Dependencies:** `DotNetPublish`
+**Dependencies:** `Publish-DotNet`
 
 **What it does:**
 
@@ -539,13 +539,13 @@ Invoke-Build DotNetDockerBuild
 
 ## Test Reporting Tasks
 
-### ReportGenerator
+### Convert-Coverage
 
-**File:** `tasks/ReportGenerator.Task.ps1`
+**File:** `tasks/Convert-Coverage.Task.ps1`
 
 **Purpose:** Generates HTML code coverage reports
 
-**Dependencies:** `DotNetTest` (with coverage)
+**Dependencies:** `Test-DotNet` (with coverage)
 
 **Condition:** Only runs if coverage XML files exist
 
@@ -565,8 +565,8 @@ reportgenerator -reports:"$TestResultsRoot/coverage/*.xml" -targetdir:"$TestResu
 
 **Example:**
 ```powershell
-Invoke-Build DotNetTest -CollectCoverage
-Invoke-Build ReportGenerator
+Invoke-Build Test-DotNet -CollectCoverage
+Invoke-Build Convert-Coverage
 ```
 
 ---
@@ -595,7 +595,7 @@ dotnet sonarscanner begin /k:"$SonarProjectKey" /d:sonar.host.url="$SonarHostURL
 
 **When to use:**
 - Before building in SonarQube-enabled pipelines
-- Automatically called by `DotNetBuild` if configured
+- Automatically called by `Build-DotNet` if configured
 
 ---
 
@@ -605,7 +605,7 @@ dotnet sonarscanner begin /k:"$SonarProjectKey" /d:sonar.host.url="$SonarHostURL
 
 **Purpose:** Completes SonarQube analysis
 
-**Dependencies:** `DotNetBuild`, `DotNetTest`
+**Dependencies:** `Build-DotNet`, `Test-DotNet`
 
 **Condition:** Only runs if `SonarQubeStart` ran
 
@@ -622,9 +622,9 @@ dotnet sonarscanner end /d:sonar.login="$SonarToken"
 
 ## Helm Tasks
 
-### HelmPack
+### Pack-Helm
 
-**File:** `tasks/HelmPack.Task.ps1`
+**File:** `tasks/Pack-Helm.Task.ps1`
 
 **Purpose:** Packages Helm charts
 
@@ -643,18 +643,18 @@ helm package $ChartPath --destination $helmOutputPath --version $Version
 
 **Example:**
 ```powershell
-Invoke-Build HelmPack
+Invoke-Build Pack-Helm
 ```
 
 ---
 
-### HelmPush
+### Push-Helm
 
-**File:** `tasks/HelmPush.Task.ps1`
+**File:** `tasks/Push-Helm.Task.ps1`
 
 **Purpose:** Pushes Helm charts to Azure Container Registry
 
-**Dependencies:** `HelmPack`, `ConnectAzACR`
+**Dependencies:** `Pack-Helm`, `Connect-AzACR`
 
 **What it does:**
 ```powershell
@@ -667,13 +667,13 @@ helm push $ChartPackage oci://$ACRName.azurecr.io/helm
 
 ---
 
-### HelmTest
+### Test-Helm
 
-**File:** `tasks/HelmTest.Task.ps1`
+**File:** `tasks/Test-Helm.Task.ps1`
 
 **Purpose:** Validates Helm chart with kubeconform
 
-**Dependencies:** `InstallGitHubTools`
+**Dependencies:** `Install-GitHubTools`
 
 **What it does:**
 ```powershell
@@ -689,9 +689,9 @@ helm template $ChartPath | kubeconform -strict -summary
 
 ## Utility Tasks
 
-### Clean
+### Clean-Output
 
-**File:** `tasks/Clean.Task.ps1`
+**File:** `tasks/Clean-Output.Task.ps1`
 
 **Purpose:** Removes output directory
 
@@ -709,14 +709,14 @@ Remove-Item $OutputPath -Recurse -Force -ErrorAction SilentlyContinue
 
 **Example:**
 ```powershell
-Invoke-Build Clean
+Invoke-Build Clean-Output
 ```
 
 ---
 
-### InstallBuildDependencies
+### Install-BuildDependencies
 
-**File:** `tasks/InstallBuildDependencies.Task.ps1`
+**File:** `tasks/Install-BuildDependencies.Task.ps1`
 
 **Purpose:** Installs required build tools
 
@@ -732,13 +732,13 @@ Invoke-Build Clean
 
 ---
 
-### TagSource
+### Tag-Source
 
-**File:** `tasks/TagSource.Task.ps1`
+**File:** `tasks/Tag-Source.Task.ps1`
 
 **Purpose:** Creates git tag for version
 
-**Dependencies:** `GetVersion`
+**Dependencies:** `Get-Version`
 
 **Condition:** Only runs if `$PushEnabled` is true
 
@@ -756,13 +756,13 @@ git push origin "v$Version"
 
 ## Universal Package Tasks
 
-### UniversalPackagePack
+### Pack-UniversalPackage
 
-**File:** `tasks/UniversalPackagePack.Task.ps1`
+**File:** `tasks/Pack-UniversalPackage.Task.ps1`
 
 **Purpose:** Creates ProGet Universal Packages
 
-**Dependencies:** `DotNetPublish`
+**Dependencies:** `Publish-DotNet`
 
 **What it does:**
 - Packages published artifacts as Universal Packages
@@ -776,9 +776,9 @@ git push origin "v$Version"
 
 ## Azure Tasks
 
-### ConnectAzAccount
+### Connect-AzAccount
 
-**File:** `tasks/ConnectAzAccount.Task.ps1`
+**File:** `tasks/Connect-AzAccount.Task.ps1`
 
 **Purpose:** Authenticates to Azure
 
@@ -788,13 +788,13 @@ git push origin "v$Version"
 
 ---
 
-### ConnectAzACR
+### Connect-AzACR
 
-**File:** `tasks/ConnectAzACR.Task.ps1`
+**File:** `tasks/Connect-AzACR.Task.ps1`
 
 **Purpose:** Authenticates to Azure Container Registry
 
-**Dependencies:** `ConnectAzAccount`
+**Dependencies:** `Connect-AzAccount`
 
 **What it does:**
 ```powershell
@@ -809,16 +809,16 @@ The build system defines these aggregate tasks:
 
 | Alias | Tasks |
 |-------|-------|
-| `Restore` | `DotNetRestore` |
-| `Version` | `GetVersion` |
-| `Build` | `DotNetBuild` |
-| `Test` | `DotNetTest` |
-| `Pack` | `DotNetPack` |
-| `Publish` | `DotNetPublish` |
+| `Restore` | `Restore-DotNet` |
+| `Version` | `Get-Version` |
+| `Build` | `Build-DotNet` |
+| `Test` | `Test-DotNet` |
+| `Pack` | `Pack-DotNet` |
+| `Publish` | `Publish-DotNet` |
 
 **Example:**
 ```powershell
-Invoke-Build Build    # Same as: Invoke-Build DotNetBuild
+Invoke-Build Build    # Same as: Invoke-Build Build-DotNet
 ```
 
 ---
@@ -836,9 +836,9 @@ Add-BuildTask CustomTask {
 
 # Add to CI pipeline
 Add-BuildTask CI @(
-    "DotNetBuild"
+    "Build-DotNet"
     "CustomTask"
-    "DotNetTest"
+    "Test-DotNet"
 )
 ```
 
@@ -849,16 +849,16 @@ Add-BuildTask CI @(
 Tasks respect dependencies and run in order:
 
 ```powershell
-Invoke-Build DotNetTest
+Invoke-Build Test-DotNet
 ```
 
 **Execution order:**
-1. `DotNetRestore` (dependency of DotNetBuild)
-2. `GetVersion` (dependency of DotNetBuild)
-   - `InstallGitVersion` (dependency of GetVersion)
-   - `GitInit` (dependency of GetVersion)
-3. `DotNetBuild` (dependency of DotNetTest)
-4. `DotNetTest`
+1. `Restore-DotNet` (dependency of Build-DotNet)
+2. `Get-Version` (dependency of Build-DotNet)
+   - `InstallGitVersion` (dependency of Get-Version)
+   - `Initialize-Git` (dependency of Get-Version)
+3. `Build-DotNet` (dependency of Test-DotNet)
+4. `Test-DotNet`
 
 ---
 
@@ -871,7 +871,7 @@ Tasks with `Inputs` and `Outputs` support incremental builds:
 
 **Force rebuild:**
 ```powershell
-Invoke-Build DotNetBuild -Force
+Invoke-Build Build-DotNet -Force
 ```
 
 ---
@@ -891,14 +891,14 @@ Invoke-Build -Verbose
 Invoke-Build ?
 
 # Show task details
-Invoke-Build ?? DotNetBuild
+Invoke-Build ?? Build-DotNet
 ```
 
 ### Dry Run
 
 ```powershell
 # Show what would run without executing
-Invoke-Build DotNetBuild -WhatIf
+Invoke-Build Build-DotNet -WhatIf
 ```
 
 ---

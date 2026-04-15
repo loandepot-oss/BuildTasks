@@ -161,7 +161,7 @@ if ($dotnetSolution -or $DotNetPublishRoot) {
     } catch {
         throw $_
     }
-    
+
     Write-Verbose "  DotNetProjects: $(($script:dotnetProjects).Count)" -Verbose
     $script:dotnetTestProjects = @($script:dotnetProjects | Where-Object { $_ -like "*Test*.*proj" })
     Write-Verbose "  DotNetTestProjects: $(($script:dotnetTestProjects).Count)" -Verbose
@@ -176,9 +176,9 @@ if ($dotnetSolution -or $DotNetPublishRoot) {
     Write-Verbose "  UPackPublishUri: $UPackPublishUri" -Verbose
     Write-Verbose "  UPackFeed: $UPackFeed" -Verbose
 
-    # If the only (or last) task is "Clean" then add on DotNetClean
-    if (@($BuildTask)[-1] -eq "Clean") {
-        $BuildTask = @("Clean", "DotNetClean")
+    # If the only (or last) task is "Clean-Output" then add on Clean-DotNet
+    if (@($BuildTask)[-1] -eq "Clean-Output") {
+        $BuildTask = @("Clean-Output", "Clean-DotNet")
     }
 }
 #endregion
@@ -207,57 +207,57 @@ if (Test-Path $HelmChartRoot) {
 ## The first task defined is the default task. Put the right values for your project type here...
 Add-BuildTask CI @(
     # In CI pipelines (or if you specify $Clean)
-    # Run the Clean task before the rest of the build tasks
+    # Run the Clean-Output task before the rest of the build tasks
     if ($BuildSystem -ne "None" -or $Script:Clean) {
-        "Clean"
+        "Clean-Output"
     }
-    "DotNetRestore"
-    "DotNetToolRestore"
-    "GetVersion"
-    "DotNetBuild"
-    "DotNetTest"
-    "DotNetTrx2JUnit"
-    "ReportGenerator"
-    "DotNetPack"
-    "DotNetPush"
-    "DotNetPublish"
+    "Restore-DotNet"
+    "Restore-DotNetTools"
+    "Get-Version"
+    "Build-DotNet"
+    "Test-DotNet"
+    "Convert-Trx2JUnit"
+    "Convert-Coverage"
+    "Pack-DotNet"
+    "Push-DotNet"
+    "Publish-DotNet"
 )
 
 Add-BuildTask Restore @(
     # Dependencies include restore and version
-    "DotNetRestore"
+    "Restore-DotNet"
 )
 
 Add-BuildTask Version @(
     # Dependencies include tool restore
-    "GetVersion"
+    "Get-Version"
 )
 
 Add-BuildTask Build @(
     # Dependencies include restore and version
-    "DotNetBuild"
+    "Build-DotNet"
 )
 
 Add-BuildTask Test @(
     # Depends on Build
-    "DotNetTest"
+    "Test-DotNet"
 )
 
 Add-BuildTask Pack @(
     # Dependencies include build, restore and version -- but not test
-    "DotNetPack"
+    "Pack-DotNet"
 )
 
-# "DotNetPublish" is for websites, but needs testing
+# "Publish-DotNet" is for websites, but needs testing
 Add-BuildTask Publish @(
     # Depends on Build
-    "DotNetPublish"
+    "Publish-DotNet"
 )
-# "DotNetPush" is only valid in CI
+# "Push-DotNet" is only valid in CI
 
-# Allow a -Clean switch to add the "Clean" task on the front
-if ($Clean -and -not ($BuildTask -eq "Clean")) {
-    $BuildTask = @("Clean") + $BuildTask
+# Allow a -Clean switch to add the "Clean-Output" task on the front
+if ($Clean -and -not ($BuildTask -eq "Clean-Output")) {
+    $BuildTask = @("Clean-Output") + $BuildTask
 }
 
 Write-Verbose "  Import Shared Tasks" -Verbose

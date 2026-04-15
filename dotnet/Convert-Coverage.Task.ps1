@@ -1,4 +1,4 @@
-Add-BuildTask ReportGenerator @{
+Add-BuildTask Convert-Coverage @{
     If   = { $Script:CollectCoverage }
     Jobs = {
         Set-Location $TestResultsRoot

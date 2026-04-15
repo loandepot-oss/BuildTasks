@@ -1,4 +1,4 @@
-Add-BuildTask DotNetTrx2JUnit @{
+Add-BuildTask Convert-Trx2JUnit @{
     If      = { if ($script:TargetFramework -eq "net8.0") { 
         dotnet tool list trx2junit | Select-Object -Skip 2
     } else { 
