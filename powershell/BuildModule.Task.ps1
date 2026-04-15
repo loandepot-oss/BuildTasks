@@ -9,19 +9,32 @@ Add-BuildTask BuildModule @{
     # don't take off the script block, need to resolve AFTER init
     Outputs = {
         $InputObject = $_
+        $out = $script:OutputPath
         switch -regex ("$InputObject") {
             "ps1$" {
                 if ($Module) {
                     $Module
+                } elseif ($out -and (Test-Path $out -PathType Container)) {
+                    Get-Item $out
                 } else {
-                    Get-Item $script:OutputPath
+                    $out
                 }
             }
             "cs$" {
-                if (($Assemblies = Get-ChildItem -Path $script:OutputPath -Recurse -Filter *.dll)) {
+                if ($out -and ($Assemblies = Get-ChildItem -Path $out -Recurse -Filter *.dll -ErrorAction Ignore)) {
                     $Assemblies
+                } elseif ($out -and (Test-Path $out -PathType Container)) {
+                    Get-Item $out
                 } else {
-                    Get-Item $script:OutputPath
+                    $out
+                }
+            }
+            default {
+                # .psd1, .psm1, .pssc etc — use the output directory as the comparison target
+                if ($out -and (Test-Path $out -PathType Container)) {
+                    Get-Item $out
+                } else {
+                    $out
                 }
             }
         }
