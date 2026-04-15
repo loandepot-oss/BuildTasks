@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-    DotNet build script — extends always.ps1 with .NET build support.
+    DotNet build script -- extends always.ps1 with .NET build support.
 .EXAMPLE
     Invoke-Build
 .NOTES
@@ -8,15 +8,15 @@
 #>
 [CmdletBinding()]
 param(
-    [ValidateScript({"always.ps1"})]
+    [ValidateScript({ "../common/base.ps1" })]
     $Extends,
     # dotnet build configuration parameter (Debug or Release)
     [ValidateSet('Debug', 'Release')]
     [string]$Configuration = 'Release',
 
-    # Solution to build — accepts a name, a glob pattern, or a path (relative or full) to a .sln file.
+    # Solution to build -- accepts a name, a glob pattern, or a path (relative or full) to a .sln file.
     [ArgumentCompleter({
-        param($commandName, $parameterName, $wordToComplete, $commandAst, $fakeBoundParameters)
+            param($commandName, $parameterName, $wordToComplete, $commandAst, $fakeBoundParameters)
             # TODO: See if we can use the argument completer described here:
             # https://github.com/nightroman/Invoke-Build/blob/main/Docs/Argument-Completers.md
             # Because this doesn't work with the extends pattern
@@ -56,11 +56,11 @@ if ($BuildRoots.Count -gt 1) {
     $BuildRoot = $BuildRoots[-1]
 }
 
-#region DotNet task variables — initialized in Enter-Build (runs only when actually building)
+#region DotNet task variables -- initialized in Enter-Build (runs only when actually building)
 Enter-Build {
     $script:Configuration ??= "Release"
 
-    # Resolve $Solution to a full path — path separators indicate a direct path, otherwise search $BuildRoot
+    # Resolve $Solution to a full path -- path separators indicate a direct path, otherwise search $BuildRoot
     $script:dotnetSolution = if ($Solution -match '[\\/]') {
         $solutionPath = if ([System.IO.Path]::IsPathRooted($Solution)) {
             $Solution
@@ -148,3 +148,7 @@ Add-BuildTask DotNetCI @(
     "Push-DotNet"
     "Publish-DotNet"
 )
+foreach ($taskfile in Get-ChildItem -Path $PSScriptRoot -Filter *.Task.ps1) {
+    # Write-Information "$($PSStyle.Foreground.BrightBlue)    $($taskfile.FullName)$($PSStyle.Reset)"
+    . $taskfile.FullName
+}

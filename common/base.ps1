@@ -1,10 +1,10 @@
 <#
 .SYNOPSIS
-    Base build script — core initialization shared by all build types.
+    Base build script -- core initialization shared by all build types.
 .DESCRIPTION
     Provides shared parameters, bootstrapping, environment detection,
     output path setup, and .Task.ps1 imports. Not intended to be invoked
-    directly — use build.dotnet.ps1 or build.helm.ps1 (or both via Extends).
+    directly -- use build.dotnet.ps1 or build.helm.ps1 (or both via Extends).
 .NOTES
     0.6.0 - Split from build.example.ps1
 #>
@@ -24,9 +24,6 @@ $script:_BuildBaseInitialized = $true
 
 $ScriptsFolder = "$PSScriptRoot/../scripts" | Convert-Path
 . $ScriptsFolder/PSFormatting.ps1
-
-$Tasks = "$PSScriptRoot/../tasks" | Convert-Path
-Write-Information "$($PSStyle.Foreground.BrightCyan)Found shared tasks in $Tasks" -Tag "InvokeBuild"
 
 #Requires -PSEdition Core
 ## When used via Extends, redirect $BuildRoot to the derived (root) script's directory.
@@ -177,7 +174,7 @@ Enter-Build {
     Write-Build Cyan "  TempDirectory: $TempDirectory"
     Write-Build Cyan "  UniversalPackageRoot: $UniversalPackageRoot"
 }
-foreach ($taskfile in Get-ChildItem -Path $Tasks -Filter *.Task.ps1) {
+foreach ($taskfile in Get-ChildItem -Path $PSScriptRoot -Filter *.Task.ps1) {
     # Write-Information "$($PSStyle.Foreground.BrightBlue)    $($taskfile.FullName)$($PSStyle.Reset)"
     . $taskfile.FullName
 }

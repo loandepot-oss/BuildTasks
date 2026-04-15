@@ -1,18 +1,20 @@
 # Build Script Inheritance with Invoke-Build `Extends`
 
-Invoke-Build (v5.11+) supports a special `$Extends` parameter that enables **build script inheritance**. A project's build script can extend composable scripts in `buildscripts/` (`always.ps1`, `dotnet.ps1`, `helm.ps1`) and inherit their parameters, initialization, and task definitions.
+Invoke-Build (v5.11+) supports a special `$Extends` parameter that enables **build script inheritance**. A project's build script can extend the base scripts and inherit their parameters, initialization, and task definitions. We've organized our tasks into framework folders, and each framework has a `base.ps1` script in it. To create a build, you'll want to extend one or more of those!
 
 ## How It Works
 
 ### The `$Extends` Parameter
 
-A derived build script declares a `param` block with a single special parameter:
+A build script declares a `param` block with a `ValidateScript` attribute on a parameter named `$Extends` that returns the paths to the base script(s) you want to inherit.
 
 ```powershell
 param(
     [ValidateScript({
-        "..\LD.Platform.BuildTasks\buildscripts\helm.ps1"
-        "..\LD.Platform.BuildTasks\buildscripts\dotnet.ps1"
+        @(
+            "../*BuildTasks/dotnet/base.ps1"
+            "../*BuildTasks/helm/base.ps1"
+        ) | Resolve-Path
     })]
     $Extends,
     $TargetFramework = "net8.0"
@@ -22,43 +24,45 @@ param(
 When Invoke-Build processes this script:
 
 1. It finds the `$Extends` parameter with a `ValidateScript` attribute
-2. It **evaluates the script block** to get the path(s) to base script(s)
-3. It resolves the path relative to the derived script's directory (`$BuildRoot`)
-4. It **processes the base script first** — parameters, body, and task definitions
-5. Then it processes the derived script's body
+2. It **evaluates the ValidateScript** to get the path(s) to base script(s)
+3. It resolves those paths relative to the script's directory (`$BuildRoot`)
+4. It **processes the base scripts first**
+5. Then it processes the build script's body
 
-The `ValidateScript` block is not used for validation here — Invoke-Build hijacks it to extract the base script path. The block should return one or more path strings.
+Note that the `ValidateScript` block is not used for validation.
+In fact, no value is ever passed to that parameter.
+Invoke-Build uses it solely to determine the base scripts.
 
 ### What Gets Inherited
 
 | Inherited from base | How |
 |---|---|
-| **Parameters** | Each base script's `param()` block becomes shared. The derived script gets `-Clean`, `-CollectCoverage`, `-HelmChartRoot`, etc. without redeclaring them. |
+| **Parameters** | The variables in each base script's `param()` block become script variables and parameters to Invoke-Build. The derived script gets `-Clean`, `-TargetFramework`, `-ChartName`, etc. without redeclaring them. |
 | **Task definitions** | Tasks defined in base scripts (and their imported `.Task.ps1` files) carry over automatically. |
 | **Script body code** | Lightweight initialization and task imports execute during base processing. |
 | **Enter-Build blocks** | Each base script's `Enter-Build` block runs (in order) before the first task. |
 
 ### What the Derived Script Controls
 
-- **Override tasks** — `Add-BuildTask` with the same name as a base task **replaces** it (the old definition is moved to a "Redefined" list).
-- **Add new tasks** — Define project-specific tasks not in the base.
-- **Redirect `$BuildRoot`** — Base scripts use `$BuildRoot = $BuildRoots[-1]` to point at the consuming project's directory (see [`$BuildRoot` Flow](#buildroot-flow-with-the-modern-buildscripts-architecture) below).
+- **Override tasks** -- Calling `Add-BuildTask` with the same name as any existing task **replaces** it (the old definition is moved to a "Redefined" list).
+- **Add new tasks** -- Define project-specific tasks not in the base.
+- **Redirect `$BuildRoot`** -- Base scripts use `$BuildRoot = $BuildRoots[-1]` to point at the consuming project's directory (see [`$BuildRoot` Flow](#buildroot-flow-with-the-modern-buildscripts-architecture) below).
 
 ## Multiple Inheritance and Prefixing
 
-Invoke-Build also supports extending multiple scripts and renaming inherited tasks with a prefix using `::` syntax:
+Invoke-Build supports specifying a extending multiple scripts and renaming inherited tasks with a prefix using `::` syntax:
 
 ```powershell
 param(
     [ValidateScript({
-        "MyPrefix::..\Base1\build.ps1"
-        "..\Base2\build.ps1"
+        "dotnet::../dotnet/base.ps1"
+        "../common/base.ps1"
     })]
     $Extends
 )
 ```
 
-Tasks from `Base1` would be prefixed (e.g., `MyPrefix::Build`), while tasks from `Base2` keep their original names. Tasks named `.` (the default task) are never renamed.
+Tasks from `dotnet/base` would be prefixed (e.g., `dotnet::Build`), while tasks from `common` keep their original names. Tasks named `.` (the default task) are never renamed.
 
 ## Parameter Inheritance
 
@@ -70,10 +74,10 @@ For our architecture, the Extends chain and discovery order looks like this:
 
 ```
 extend.build.ps1                               ← discovery starts here
-  ├── Extends: helm.ps1                         ← listed first
-  │     └── Extends: always.ps1                 ← helm's base
-  └── Extends: dotnet.ps1                       ← listed second
-        └── Extends: always.ps1                 ← dotnet's base (diamond)
+  ├── Extends: helm/base.ps1                         ← listed first
+  │     └── Extends: common/base.ps1                 ← helm's base
+  └── Extends: dotnet/base.ps1                       ← listed second
+        └── Extends: common/base.ps1                 ← dotnet's base (diamond)
 ```
 
 Parameter discovery order (depth-first recursion):
@@ -82,11 +86,11 @@ Parameter discovery order (depth-first recursion):
 ┌─────────────────────────────────────────────────────────────────────┐
 │ PARAMETER DISCOVERY (depth-first)                                   │
 │                                                                     │
-│  1. always.ps1     → $Clean, $CollectCoverage                       │
-│  2. helm.ps1       → $HelmChartRoot, $ChartName                     │
-│  3. always.ps1     → $Clean, $CollectCoverage      (same, no-op)    │
-│  4. dotnet.ps1     → $Configuration, $Solution, $dotnetSolution,    │
-│                      $dotnetOptions,                                │
+│  1. common/base.ps1     → $Clean, $CollectCoverage                  │
+│  2. helm/base.ps1       → $HelmChartRoot, $ChartName                │
+│  3. common/base.ps1     → $Clean, $CollectCoverage    (same, no-op) │
+│  4. dotnet/base.ps1     → $Configuration, $Solution,                |
+|                           $dotnetSolution, $dotnetOptions,          │
 │                      $TargetFramework = "net10.0",  ← registered    │
 │                      $TargetRuntime                                 │
 │  5. extend.build.ps1 → $TargetFramework = "net8.0" ← OVERWRITES!    │
@@ -114,17 +118,17 @@ Each script's `param()` block evaluates its own default expression when that scr
 
 ```
 ┌─────────────────────────────────────────────────────────────────────┐
-│ LOADING PHASE — $TargetFramework default resolution                │
+│ LOADING PHASE -- $TargetFramework default resolution                │
 │                                                                     │
-│  BB[0] always.ps1 body runs                                        │
+│  BB[0] common/base.ps1 body runs                                   │
 │  │  (does not declare $TargetFramework)                            │
 │  ▼                                                                  │
-│  BB[1] helm.ps1 body runs                                          │
+│  BB[1] helm/base.ps1 body runs                                      │
 │  │  (does not declare $TargetFramework)                            │
 │  ▼                                                                  │
-│  BB[2] always.ps1 body runs (diamond — guard returns early)        │
+│  BB[2] common/base.ps1 body runs (diamond -- guard returns early)    │
 │  ▼                                                                  │
-│  BB[3] dotnet.ps1 body runs                                        │
+│  BB[3] dotnet/base.ps1 body runs                                     │
 │  │  param($TargetFramework = "net10.0")                            │
 │  │  $TargetFramework is now "net10.0" ← dotnet's default          │
 │  ▼                                                                  │
@@ -140,13 +144,13 @@ Each script's `param()` block evaluates its own default expression when that scr
 
 ### Parameters in Enter-Build
 
-All `Enter-Build` blocks run **after all script bodies have completed**. They execute in the shared script scope, so they see the **final parameter values** — not the intermediate values their script's body saw:
+All `Enter-Build` blocks run **after all script bodies have completed**. They execute in the shared script scope, so they see the **final parameter values** -- not the intermediate values their script's body saw:
 
 ```
 ┌─────────────────────────────────────────────────────────────────────┐
 │ PARAMETER VALUES OVER TIME                                          │
 │                                                                     │
-│  dotnet.ps1 body:                                                   │
+│  dotnet/base.ps1 body:                                              │
 │  │  $TargetFramework = "net10.0"  ← dotnet's default at this point│
 │  │  Write-Verbose "TARGETFRAME: $TargetFramework"                  │
 │  │  # prints: "net10.0"                                            │
@@ -156,29 +160,29 @@ All `Enter-Build` blocks run **after all script bodies have completed**. They ex
 │  ▼                                                                  │
 │  ─── all bodies done, Enter-Build phase begins ───                  │
 │                                                                     │
-│  always.ps1 Enter-Build:                                            │
-│  │  $Clean is available (parameter from always.ps1)            ✓   │
+│  common/base.ps1 Enter-Build:                                        │
+│  │  $Clean is available (parameter from common/base.ps1)            ✓   │
 │  ▼                                                                  │
-│  helm.ps1 Enter-Build:                                              │
-│  │  $HelmChartRoot is available (parameter from helm.ps1)      ✓   │
+│  helm/base.ps1 Enter-Build:                                          │
+│  │  $HelmChartRoot is available (parameter from helm/base.ps1)      ✓   │
 │  ▼                                                                  │
-│  dotnet.ps1 Enter-Build:                                            │
+│  dotnet/base.ps1 Enter-Build:                                        │
 │  │  $TargetFramework = "net8.0"   ← sees the FINAL value      ✓   │
 │  │  Write-Verbose "Enter-Build: TARGETFRAME: $TargetFramework"     │
-│  │  # prints: "net8.0" — NOT "net10.0"!                           │
+│  │  # prints: "net8.0" -- NOT "net10.0"!                           │
 │  ▼                                                                  │
 │  extend.build.ps1: (no Enter-Build)                                 │
 └─────────────────────────────────────────────────────────────────────┘
 ```
 
-**Key rule**: Enter-Build blocks can reference any parameter from any script in the chain — they all share the same scope. But when a parameter is declared in multiple scripts, Enter-Build always sees the derived script's default (or the user-provided value).
+**Key rule**: Enter-Build blocks can reference any parameter from any script in the chain -- they all share the same scope. But when a parameter is declared in multiple scripts, Enter-Build always sees the derived script's default (or the user-provided value).
 
 ### Parameter Default Expressions and `$PSScriptRoot`
 
 Parameter default expressions evaluate in the context of **their declaring script**. This matters when defaults use `$PSScriptRoot`:
 
 ```powershell
-# In helm.ps1 — $PSScriptRoot = C:\...\LD.Platform.BuildTasks\buildscripts\
+# In helm/base.ps1 -- $PSScriptRoot = C:\...\LD.Platform.BuildTasks\helm
 param(
     [string]$HelmChartRoot = @(
         if (Get-ChildItem -Path "$PSScriptRoot/charts" ...) {  # ← helm.ps1's dir
@@ -188,10 +192,10 @@ param(
 )
 ```
 
-When used via Extends, `$PSScriptRoot` resolves to `buildscripts/`, not the project directory. This is why scripts re-evaluate path-dependent params in their body after redirecting `$BuildRoot`:
+When used via Extends, `$PSScriptRoot` resolves to `helm/`, not the project directory. This is why scripts re-evaluate path-dependent params in their body after redirecting `$BuildRoot`:
 
 ```powershell
-# In helm.ps1 body — after $BuildRoot = $BuildRoots[-1]
+# In helm/base.ps1 body -- after $BuildRoot = $BuildRoots[-1]
 if ($BuildRoots.Count -gt 1 -and -not $HelmChartRoot) {
     $HelmChartRoot = @(
         if (Get-ChildItem -Path "$BuildRoot/charts" ...) {  # ← project dir
@@ -203,10 +207,10 @@ if ($BuildRoots.Count -gt 1 -and -not $HelmChartRoot) {
 
 ### Diamond Inheritance and the Guard Pattern
 
-When `extend.build.ps1` extends both `helm.ps1` and `dotnet.ps1`, and both extend `always.ps1`, the base script gets loaded twice. The guard pattern prevents double-initialization:
+When `extend.build.ps1` extends both `helm/base.ps1` and `dotnet/base.ps1`, and both extend `common/base.ps1`, the base script gets loaded twice. The guard pattern prevents double-initialization:
 
 ```powershell
-# In always.ps1
+# In common/base.ps1
 if ($script:_BuildBaseInitialized) { return }
 $script:_BuildBaseInitialized = $true
 ```
@@ -215,15 +219,15 @@ $script:_BuildBaseInitialized = $true
 ┌─────────────────────────────────────────────────────────────────────┐
 │ DIAMOND INHERITANCE                                                 │
 │                                                                     │
-│  BB[0] always.ps1 (from helm.ps1's chain)                          │
+│  BB[0] common/base.ps1 (from helm/base.ps1's chain)                │
 │  │  Guard: $false → runs fully, registers Enter-Build              │
 │  ▼                                                                  │
-│  BB[1] helm.ps1                                                     │
+│  BB[1] helm/base.ps1                                                │
 │  ▼                                                                  │
-│  BB[2] always.ps1 (from dotnet.ps1's chain)                        │
+│  BB[2] common/base.ps1 (from dotnet/base.ps1's chain)              │
 │  │  Guard: $true → return (body skipped, NO Enter-Build registered)│
 │  ▼                                                                  │
-│  BB[3] dotnet.ps1                                                   │
+│  BB[3] dotnet/base.ps1                                              │
 │  ▼                                                                  │
 │  BB[4] extend.build.ps1                                             │
 │                                                                     │
@@ -256,10 +260,10 @@ The modern approach uses composable scripts in `buildscripts/` (`always.ps1`, `d
 
 ```
 extend.build.ps1  (C:\XDL\LD.Shared.EnterprisePlatformServices.API\)
-  ├── Extends: helm.ps1    (C:\XDL\LD.Platform.BuildTasks\buildscripts\)
-  │     └── Extends: always.ps1
-  └── Extends: dotnet.ps1  (C:\XDL\LD.Platform.BuildTasks\buildscripts\)
-        └── Extends: always.ps1  (diamond — guarded)
+  ├── Extends: helm/base.ps1    (C:\XDL\LD.Platform.BuildTasks\buildscripts\)
+  │     └── Extends: common/base.ps1
+  └── Extends: dotnet/base.ps1  (C:\XDL\LD.Platform.BuildTasks\buildscripts\)
+        └── Extends: common/base.ps1  (diamond -- guarded)
 ```
 
 ### Phase 1: Loading (script bodies run)
@@ -267,69 +271,69 @@ extend.build.ps1  (C:\XDL\LD.Shared.EnterprisePlatformServices.API\)
 Invoke-Build processes scripts **base-first → derived-last** (depth-first). Each script gets its own build block (`B1`) with its own `$BuildRoot` set to that script's directory:
 
 ```
-┌─────────────────────────────────────────────────────────────────────┐
+┌────────────────────────────────────────────────────────────────────┐
 │ LOADING PHASE  (runs for ??, ?, and real builds)                   │
-│                                                                     │
-│  ┌──── BB[0]: always.ps1 (from helm's chain) ──────────────────┐  │
+│                                                                    │
+│  ┌──── BB[0]: common/base.ps1 (from helm/base.ps1's chain) ─────┐  │
 │  │  $BuildRoot = C:\...\LD.Platform.BuildTasks\buildscripts\    │  │
 │  │  $BuildRoots = @(                                            │  │
-│  │    "C:\...\buildscripts\",                           ← [0]  │  │
-│  │    "C:\...\buildscripts\",                           ← [1]  │  │
-│  │    "C:\...\EnterprisePlatformServices.API\"          ← [-1] │  │
+│  │    "C:\...\buildscripts\",                           ← [0]   │  │
+│  │    "C:\...\buildscripts\",                           ← [1]   │  │
+│  │    "C:\...\EnterprisePlatformServices.API\"          ← [-1]  │  │
 │  │  )                                                           │  │
-│  │  $BuildRoot = $BuildRoots[-1]   ← REDIRECTS to project dir! │  │
+│  │  $BuildRoot = $BuildRoots[-1]   ← REDIRECTS to project dir!  │  │
 │  │  # Sets preferences, $BuildSystem, $BranchName, etc.         │  │
-│  │  # Imports .Task.ps1 files                                    │  │
+│  │  # Imports .Task.ps1 files                                   │  │
 │  └──────────────────────────────────────────────────────────────┘  │
-│                              ↓                                      │
-│  ┌──── BB[1]: helm.ps1 ─────────────────────────────────────────┐  │
-│  │  $BuildRoot = $BuildRoots[-1]   ← REDIRECTS to project dir! │  │
+│                              ↓                                     │
+│  ┌──── BB[1]: helm/base.ps1 ────────────────────────────────────┐  │
+│  │  $BuildRoot = $BuildRoots[-1]   ← REDIRECTS to project dir!  │  │
 │  │  # Re-evaluates $HelmChartRoot from project dir              │  │
 │  │  # Sets $script:HelmChartRoot for task If conditions         │  │
 │  └──────────────────────────────────────────────────────────────┘  │
-│                              ↓                                      │
-│  ┌──── BB[2]: always.ps1 (from dotnet's chain — diamond) ──────┐  │
+│                              ↓                                     │
+│  ┌──── BB[2]: common/base.ps1 (from dotnet/base.ps1 ) ──────────┐  │
 │  │  Guard: $_BuildBaseInitialized = $true → return              │  │
-│  │  (body skipped, no Enter-Build registered)                    │  │
+│  │  (body skipped, no Enter-Build registered)                   │  │
 │  └──────────────────────────────────────────────────────────────┘  │
-│                              ↓                                      │
-│  ┌──── BB[3]: dotnet.ps1 ───────────────────────────────────────┐  │
-│  │  $BuildRoot = $BuildRoots[-1]   ← REDIRECTS to project dir! │  │
+│                              ↓                                     │
+│  ┌──── BB[3]: dotnet/base.ps1 ──────────────────────────────────┐  │
+│  │  $BuildRoot = $BuildRoots[-1]   ← REDIRECTS to project dir!  │  │
 │  │  # Re-evaluates $dotnetSolution from project dir             │  │
 │  │  # Sets $script:dotnetSolution for task If conditions        │  │
 │  └──────────────────────────────────────────────────────────────┘  │
-│                              ↓                                      │
+│                              ↓                                     │
 │  ┌──── BB[4]: extend.build.ps1 ─────────────────────────────────┐  │
 │  │  $BuildRoot = C:\...\EnterprisePlatformServices.API\         │  │
-│  │  (no redirect needed — already the root script)               │  │
+│  │  (no redirect needed -- already the root script)             │  │
 │  │  # Defines aggregate tasks: Restore, Build, Test, Pack, Push │  │
 │  └──────────────────────────────────────────────────────────────┘  │
-│                                                                     │
+│                                                                    │
 │  After loading, $BuildRoot is RESOLVED and LOCKED (made constant)  │
-│  per build block. Each BB remembers its final $BuildRoot.           │
-└─────────────────────────────────────────────────────────────────────┘
+│  per build block. Each BB remembers its final $BuildRoot.          │
+└────────────────────────────────────────────────────────────────────┘
 ```
 
 ### Phase 2: Enter-Build (only real builds)
 
-`Enter-Build` blocks run **in inheritance order** (base first → derived last), each with its BB's stored `$BuildRoot`. This phase is **skipped entirely** for `??`, `?`, and `WhatIf` queries — making task listing fast.
+`Enter-Build` blocks run **in inheritance order** (base first → derived last), each with its BB's stored `$BuildRoot`. This phase is **skipped entirely** for `??`, `?`, and `WhatIf` queries -- making task listing fast.
 
 ```
 ┌─────────────────────────────────────────────────────────────────────┐
 │ ENTER-BUILD PHASE  (skipped for ?? and ? queries)                  │
 │                                                                     │
-│  BB[0] always.ps1 Enter-Build:                                     │
+│  BB[0] common/base.ps1 Enter-Build:                                 │
 │  │  $BuildRoot = ...EnterprisePlatformServices.API\  (redirected)  │
 │  │  Creates Output/, testresults/ dirs                              │
 │  │  Sets $OutputPath, $TestResultsRoot, $GHTools, etc.             │
 │  ▼                                                                  │
-│  BB[1] helm.ps1 Enter-Build:                                       │
+│  BB[1] helm/base.ps1 Enter-Build:                                   │
 │  │  $BuildRoot = ...EnterprisePlatformServices.API\  (redirected)  │
 │  │  Sets $helmOutputPath, $ACRName, enumerates charts              │
 │  ▼                                                                  │
-│  BB[2] always.ps1: (diamond — no Enter-Build, body returned early) │
+│  BB[2] common/base.ps1: (diamond -- no Enter-Build)                 │
 │  ▼                                                                  │
-│  BB[3] dotnet.ps1 Enter-Build:                                     │
+│  BB[3] dotnet/base.ps1 Enter-Build:                                 │
 │  │  $BuildRoot = ...EnterprisePlatformServices.API\  (redirected)  │
 │  │  Sets $dotnetOutputPath, runs dotnet sln list, etc.             │
 │  ▼                                                                  │
@@ -342,7 +346,7 @@ Invoke-Build processes scripts **base-first → derived-last** (depth-first). Ea
 
 ### Phase 3: Task Execution
 
-Each **task** remembers which BB defined it (stored in `$Task.B1`). When a task runs, `$BuildRoot` is set from that task's BB — and that BB's `Enter-BuildTask` / `Exit-BuildTask` blocks are invoked:
+Each **task** remembers which BB defined it (stored in `$Task.B1`). When a task runs, `$BuildRoot` is set from that task's BB -- and that BB's `Enter-BuildTask` / `Exit-BuildTask` blocks are invoked:
 
 ```
 ┌─────────────────────────────────────────────────────────────────────┐
@@ -351,7 +355,7 @@ Each **task** remembers which BB defined it (stored in `$Task.B1`). When a task 
 │  Task "Build" (defined in extend.build.ps1 → BB[4])               │
 │  │  $BuildRoot = ...EnterprisePlatformServices.API\                │
 │  │                                                                  │
-│  ├─► Task "Build-DotNet" (imported by always.ps1 → BB[0])          │
+│  ├─► Task "Build-DotNet" (imported by common/base.ps1 → BB[0])     │
 │  │   $BuildRoot = ...EnterprisePlatformServices.API\ (redirected) │
 │  │   Enter-BuildTask from BB[0] runs (if defined)                  │
 │  │   Exit-BuildTask  from BB[0] runs (if defined)                  │
@@ -361,7 +365,7 @@ Each **task** remembers which BB defined it (stored in `$Task.B1`). When a task 
 
 ### The Key Insight: `$BuildRoots[-1]`
 
-Without the `$BuildRoot = $BuildRoots[-1]` redirect in `always.ps1`, `helm.ps1`, and `dotnet.ps1`, `$BuildRoot` would point to `C:\...\LD.Platform.BuildTasks\buildscripts\` — the **base script's** directory. That's wrong because paths like `Join-Path $BuildRoot "charts"` or `Join-Path $BuildRoot "Output"` need to resolve relative to the **consuming project**, not the shared build framework.
+Without the `$BuildRoot = $BuildRoots[-1]` redirect in `common/base.ps1`, `helm/base.ps1`, and `dotnet/base.ps1`, `$BuildRoot` would point to the **base script's** directory. That's wrong because paths like `Join-Path $BuildRoot "charts"` or `Join-Path $BuildRoot "Output"` need to resolve relative to the **consuming project**, not the shared build framework.
 
 The `$BuildRoots` array is available during loading and always has `[-1]` pointing to the root (derived) script's directory. So `$BuildRoot = $BuildRoots[-1]` is the standard pattern to redirect `$BuildRoot` upward to the consuming project.
 
@@ -380,7 +384,7 @@ Task `If` conditions that reference variables set in `Enter-Build` **must** be w
 
 ### The Problem: Loading ≠ Building
 
-Every time Invoke-Build touches your script — even just to list tasks (`??`), show help (`?`), or run with `-WhatIf` — it executes the **entire script body**. Before `Enter-Build`, that meant every query paid the full cost of initialization:
+Every time Invoke-Build touches your script -- even just to list tasks (`??`), show help (`?`), or run with `-WhatIf` -- it executes the **entire script body**. Before `Enter-Build`, that meant every query paid the full cost of initialization:
 
 ```
 ┌─────────────────────────────────────────────────────────────────────┐
@@ -404,7 +408,7 @@ Every time Invoke-Build touches your script — even just to list tasks (`??`), 
 
 ### The Solution: Split Body vs Enter-Build
 
-`Enter-Build` is a special block that Invoke-Build calls **only when actually building** — after loading, after task resolution, right before the first task runs. Each script in the Extends chain gets its own independent `Enter-Build`.
+`Enter-Build` is a special block that Invoke-Build calls **only when actually building** -- after loading, after task resolution, right before the first task runs. Each script in the Extends chain gets its own independent `Enter-Build`.
 
 ```
 ┌─────────────────────────────────────────────────────────────────────┐
@@ -482,7 +486,7 @@ Each script registers its own `Enter-Build` block. They run **in inheritance ord
 │     │  │ $script:GHTools.add("kubeconform", ...)     │             │
 │     │  └─────────────────────────────────────────────┘             │
 │     ▼                                                               │
-│     BB[2] always.ps1: (diamond — no Enter-Build registered)        │
+│     BB[2] always.ps1: (diamond -- no Enter-Build registered)        │
 │     ▼                                                               │
 │     BB[3] dotnet.ps1 Enter-Build:                                  │
 │     │  $BuildRoot = ...EnterprisePlatformServices.API\             │
@@ -494,7 +498,7 @@ Each script registers its own `Enter-Build` block. They run **in inheritance ord
 │     │  │ dotnet --version → $DotNetVersion           │             │
 │     │  └─────────────────────────────────────────────┘             │
 │     ▼                                                               │
-│     BB[4] extend.build.ps1: (no Enter-Build — nothing to do)       │
+│     BB[4] extend.build.ps1: (no Enter-Build -- nothing to do)       │
 │                                                                     │
 │  4. RUN tasks: Build → Build-DotNet → ...                           │
 │                                                                     │
@@ -529,14 +533,14 @@ Because task `If` conditions are evaluated **at task definition time** (during l
 │  ────┴──────────────┴───────────────────┴──────────────┴──────     │
 └─────────────────────────────────────────────────────────────────────┘
 
-# WRONG — evaluates to $null during loading, task always skips:
+# WRONG -- evaluates to $null during loading, task always skips:
 Add-BuildTask Install-GitHubTools @{ If = $script:GHTools.Count -gt 0 }
 
-# RIGHT — deferred to runtime, evaluates after Enter-Build sets $GHTools:
+# RIGHT -- deferred to runtime, evaluates after Enter-Build sets $GHTools:
 Add-BuildTask Install-GitHubTools @{ If = { $script:GHTools.Count -gt 0 } }
 ```
 
-### What Goes Where — Decision Guide
+### What Goes Where -- Decision Guide
 
 ```
 ┌──────────────────────────────────┬────────────┬──────────────┐

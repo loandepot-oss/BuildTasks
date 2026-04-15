@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-    Helm build script — extends always.ps1 with Helm chart support.
+    Helm build script -- extends always.ps1 with Helm chart support.
 .EXAMPLE
     Invoke-Build Build-Helm
 .NOTES
@@ -8,9 +8,9 @@
 #>
 [CmdletBinding()]
 param(
-    [ValidateScript({"always.ps1"})]
+    [ValidateScript({ "../common/base.ps1" })]
     $Extends,
-    # Path to the Helm charts directory — defaults to $BuildRoot/charts
+    # Path to the Helm charts directory -- defaults to $BuildRoot/charts
     [string]$HelmChartRoot,
 
     # Build specific charts by name, e.g. -ChartName "macpublicservice"
@@ -22,9 +22,9 @@ if ($BuildRoots.Count -gt 1) {
     $BuildRoot = $BuildRoots[-1]
 }
 
-#region Helm task variables — initialized in Enter-Build (runs only when actually building)
+#region Helm task variables -- initialized in Enter-Build (runs only when actually building)
 Enter-Build {
-    # Resolve $HelmChartRoot — default to $BuildRoot/charts if not specified
+    # Resolve $HelmChartRoot -- default to $BuildRoot/charts if not specified
     if (-not $HelmChartRoot) { $HelmChartRoot = Join-Path $BuildRoot "charts" }
     $script:HelmChartRoot = if (Test-Path $HelmChartRoot) { Convert-Path $HelmChartRoot }
 
@@ -46,9 +46,9 @@ Enter-Build {
 
 ## Helm aggregate tasks
 Add-BuildTask HelmCI @(
-    # In CI pipelines (or if you specify $Clean-Output)
+    # In CI pipelines (or if you specify $Clean)
     # Run the Clean-Output task before the rest of the build tasks
-    if ($BuildSystem -ne "None" -or $Script:Clean-Output) {
+    if ($BuildSystem -ne "None" -or $Script:Clean) {
         "Clean-Output"
     }
     "Install-RequiredModules"
@@ -58,3 +58,7 @@ Add-BuildTask HelmCI @(
     "Pack-Helm"
     "Push-Helm"
 )
+foreach ($taskfile in Get-ChildItem -Path $PSScriptRoot -Filter *.Task.ps1) {
+    # Write-Information "$($PSStyle.Foreground.BrightBlue)    $($taskfile.FullName)$($PSStyle.Reset)"
+    . $taskfile.FullName
+}
