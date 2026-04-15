@@ -10,8 +10,4 @@
     "LDNative"             = "[1.0.6,2.0)"
     "LDGit"                = "[2.2.2,3.0)"
     "LDAzOps"              = "[0.3.0,1.0)"
-    ModuleBuilder          = "3.*"
-    Pester                 = "[5.3.3,6.0)"
-    platyPS                = "[0.14.1,1.0]"
-    PSScriptAnalyzer       = "[1.19,2.0)"
 }
