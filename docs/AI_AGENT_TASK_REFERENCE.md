@@ -622,9 +622,9 @@ dotnet sonarscanner end /d:sonar.login="$SonarToken"
 
 ## Helm Tasks
 
-### HelmPackChart
+### HelmPack
 
-**File:** `tasks/HelmPackChart.Task.ps1`
+**File:** `tasks/HelmPack.Task.ps1`
 
 **Purpose:** Packages Helm charts
 
@@ -643,18 +643,18 @@ helm package $ChartPath --destination $helmOutputPath --version $Version
 
 **Example:**
 ```powershell
-Invoke-Build HelmPackChart
+Invoke-Build HelmPack
 ```
 
 ---
 
-### HelmPushChart
+### HelmPush
 
-**File:** `tasks/HelmPushChart.Task.ps1`
+**File:** `tasks/HelmPush.Task.ps1`
 
 **Purpose:** Pushes Helm charts to Azure Container Registry
 
-**Dependencies:** `HelmPackChart`, `ConnectAzACR`
+**Dependencies:** `HelmPack`, `ConnectAzACR`
 
 **What it does:**
 ```powershell
@@ -667,9 +667,9 @@ helm push $ChartPackage oci://$ACRName.azurecr.io/helm
 
 ---
 
-### HelmTestChart
+### HelmTest
 
-**File:** `tasks/HelmTestChart.Task.ps1`
+**File:** `tasks/HelmTest.Task.ps1`
 
 **Purpose:** Validates Helm chart with kubeconform
 

@@ -1,6 +1,4 @@
 Add-BuildTask DotNetPush @{
-    # This task should be skipped if there are no C# projects to build
-    If      = $dotnetSolution
     Jobs    = "DotNetPack", {
         $Package = Get-ChildItem $script:DotNetPackRoot -Recurse -Filter "*.nupkg"
 

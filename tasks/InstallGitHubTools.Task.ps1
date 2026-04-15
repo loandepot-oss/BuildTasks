@@ -1,6 +1,6 @@
 # TODO: in pipeline environments, we should trigger the "cache" task for these to speed up using them
 Add-BuildTask InstallGitHubTools @{
-    If = $script:GHTools.keys.Count -gt 0
+    If = { $script:GHTools.keys.Count -gt 0 }
     Jobs = {
         foreach ($tool in $script:GHTools.keys) {
             if (-not (Get-Command $tool -ErrorAction SilentlyContinue)) {

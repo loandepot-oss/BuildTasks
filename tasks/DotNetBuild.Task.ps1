@@ -1,5 +1,4 @@
 Add-BuildTask DotNetBuild @{
-    If      = $dotnetSolution
     Inputs  = {
         $Projects = $dotnetProjects | ForEach-Object { Join-Path (Split-Path $dotnetSolution) $_ }
         $Projects
@@ -12,7 +11,6 @@ Add-BuildTask DotNetBuild @{
         }
     }
     Outputs = {    
-        # TODO: In harness this is rerunning every time. Need to figure out why.
         $Projects = $dotnetProjects | ForEach-Object { Join-Path (Split-Path $dotnetSolution) $_ }
         
         # Return corresponding DLL files in OutputPath bin directory

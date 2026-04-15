@@ -1,5 +1,4 @@
 Add-BuildTask DotNetPublish @{
-    If      = $dotnetSolution
     Inputs  = {
         $Projects = $dotnetProjects | ForEach-Object { Join-Path (Split-Path $dotnetSolution) $_ }
         

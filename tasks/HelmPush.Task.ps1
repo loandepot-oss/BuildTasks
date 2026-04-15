@@ -1,6 +1,5 @@
-Add-BuildTask HelmPushChart @{
-    If   = ($script:HelmCharts)
-    Jobs = "HelmPackChart", "ConnectAzACR", {
+Add-BuildTask HelmPush @{
+    Jobs = "HelmPack", "ConnectAzACR", {
         if ($script:PushEnabled) {
             foreach ($Chart in $script:HelmCharts) {
                 # If this sort turns out to not be enough, we need to split the name and cast to [semver] to sort

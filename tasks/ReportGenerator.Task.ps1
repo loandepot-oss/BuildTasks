@@ -1,5 +1,5 @@
 Add-BuildTask ReportGenerator @{
-    If   = $Script:CollectCoverage
+    If   = { $Script:CollectCoverage }
     Jobs = {
         Set-Location $TestResultsRoot
         # ------------------------------

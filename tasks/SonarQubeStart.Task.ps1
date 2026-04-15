@@ -1,5 +1,5 @@
 Add-BuildTask SonarQubeStart @{
-    If   = $script:SonarProjectKey -and $script:SonarToken
+    If   = { $script:SonarProjectKey -and $script:SonarToken }
     Jobs = "GetVersion", {
         dotnet sonarscanner begin `
             -key:"$($Script:SonarProjectKey)" `

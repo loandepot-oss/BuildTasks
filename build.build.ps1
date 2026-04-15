@@ -9,16 +9,9 @@
 #>
 [CmdletBinding()]
 param(
-    # Add the clean task before the default build
-    [switch]$Clean
+    [ValidateScript({"buildscripts\always.ps1"})]
+    $Extends
 )
-
-$buildTasks = "$PSScriptRoot/../LD.Platform.BuildTasks", "$PSScriptRoot/../BuildTasks" | Convert-Path -ErrorAction Ignore | Select-Object -First 1
-
-. "$buildTasks/scripts/PSFormatting.ps1"
-
-$tasks = Join-Path $buildTasks "tasks"
-Write-Information "$($PSStyle.Foreground.BrightCyan)Found shared tasks in $Tasks" -Tag "InvokeBuild"
 
 ## Self-contained build script - can be invoked directly or via Invoke-Build
 if ($MyInvocation.ScriptName -notlike '*Invoke-Build.ps1') {
@@ -40,6 +33,3 @@ if ($MyInvocation.ScriptName -notlike '*Invoke-Build.ps1') {
     exit 0
 }
 
-## Initialize the build variables, and import shared tasks, including DotNet tasks
-$initialize = Join-Path $tasks "_Initialize.ps1"
-. $initialize

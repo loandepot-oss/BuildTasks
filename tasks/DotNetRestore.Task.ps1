@@ -1,5 +1,4 @@
 Add-BuildTask DotNetRestore @{
-    If      = $dotnetSolution
     Inputs  = {
         $Projects = $dotnetProjects | ForEach-Object { Join-Path (Split-Path $dotnetSolution) $_ }
         $Projects

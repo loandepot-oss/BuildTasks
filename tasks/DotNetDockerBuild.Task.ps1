@@ -1,6 +1,5 @@
 # TODO: Where is the repository name coming from?
 Add-BuildTask DotNetDockerBuild @{
-    If      = $dotnetSolution
     Inputs  = {
         $PublishedDockerfiles = Get-ChildItem $script:DotNetPublishRoot -Recurse -File -Filter "Dockerfile" -ErrorAction SilentlyContinue
         $PublishedDockerfiles.ForEach({

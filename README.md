@@ -113,9 +113,3 @@ Projects are classified using MSBuild properties:
 - `<IsTestProject>True</IsTestProject>` - Test projects
 
 ## TODO
-
-- [ ] Clean up tasks to use exec (or Invoke-Native) so native tool failures fail the build
-- [ x ] CSC : error CS5001: Program does not contain a static 'Main' method suitable for an entry point
-- [ x ] Handle dotnet-tools.json (copy to build root)
-- [ x ] Use solution filter for test projects using microsoft.net.sdk.web
-- [ ] Handle tasks for publishing to ACR vs universal package ProGet

@@ -67,14 +67,7 @@ $script:PushEnabled ??= $BuildSystem -ne 'None' -and ($BranchName -match "^main|
 [long]$script:PullRequestId = $script:PullRequestId ?? $Env:SYSTEM_PULLREQUEST_PULLREQUESTID ?? $Env:DRONE_PULL_REQUEST
 [string]$script:SourceBranch = $script:SourceBranch ?? $Env:SYSTEM_PULLREQUEST_SOURCEBRANCH ?? $Env:BUILD_SOURCEBRANCH ?? $Env:DRONE_SOURCE_BRANCH ?? $Env:CI_COMMIT_BRANCH ?? $script:BranchName
 [string]$script:TargetBranch = $script:TargetBranch ?? $ENV:SYSTEM_PULLREQUEST_TARGETBRANCH ?? $Env:DRONE_TARGET_BRANCH ?? $script:MainBranch
-# These SonarQube variables are settable from script or environment
-[string]$script:SonarProjectKey = $script:SonarProjectKey ?? $Env:SONARQUBE_PROJECTKEY ?? $Env:SONAR_PROJECTKEY
-[string]$script:SonarToken = $script:SonarToken ?? $Env:SONARQUBE_PAT ?? $Env:SONAR_TOKEN
-[string]$script:SonarHostURL = $script:SonarHostURL ?? $Env:SONARQUBE_URL ?? $Env:SONAR_URL
-# If the SonarProjectKey is set, we have to collect coverage
-[switch]$script:CollectCoverage = $script:CollectCoverage -or $script:SonarProjectKey
-
-[string]$script:ProductName = $script:ProductName ?? $Env:PRODUCT_NAME ?? $Env:PIPELINE_NAME ?? $Env:DRONE_REPO_NAME ?? $Env:CI_REPO ?? $script:SonarProjectKey
+[string]$script:ProductName = $script:ProductName ?? $Env:PRODUCT_NAME ?? $Env:PIPELINE_NAME ?? $Env:DRONE_REPO_NAME ?? $Env:CI_REPO
 [string]$script:PipelineId = $script:PipelineId ?? $Env:PIPELINE_ID ?? $Env:HARNESS_PIPELINE_ID ?? $Env:PLUGIN_PIPELINE ?? "local build"
 [string]$script:PipelineExecutionId = $script:PipelineExecutionId ?? $Env:PIPELINE_EXECUTION_ID ?? $Env:BUILD_ID ?? $Env:HARNESS_EXECUTION_ID ?? $Env:HARNESS_BUILD_ID ?? $Env:DRONE_BUILD_NUMBER ?? "0"
 

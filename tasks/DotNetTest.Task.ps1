@@ -1,6 +1,4 @@
 Add-BuildTask DotNetTest @{
-    # This task should be skipped if there are no C# projects to build
-    If      = $dotnetSolution
     Inputs  = {
         $Projects = $dotnetTestProjects | ForEach-Object { Join-Path (Split-Path $dotnetSolution) $_ }
         $Projects

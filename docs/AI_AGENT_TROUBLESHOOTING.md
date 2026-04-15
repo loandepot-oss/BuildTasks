@@ -607,7 +607,7 @@ chmod +x build.build.ps1
 ### Issue: Push Tasks Not Running
 
 **Symptom:**
-`DotNetPush` or `HelmPushChart` tasks are skipped.
+`DotNetPush` or `HelmPush` tasks are skipped.
 
 **Cause:**
 `$PushEnabled` is false (not in CI or not on main/release/hotfix branch).

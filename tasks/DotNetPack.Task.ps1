@@ -1,6 +1,5 @@
 #! If this is trying to pack a test project, you must add <IsTestProject>true</IsTestProject> to the project file. 
 Add-BuildTask DotNetPack @{
-    If      = $dotnetSolution
     Inputs  = {
         $Projects = $dotnetProjects | ForEach-Object { Join-Path (Split-Path $dotnetSolution) $_ }
         $Projects
