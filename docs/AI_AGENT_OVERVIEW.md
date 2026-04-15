@@ -327,7 +327,7 @@ Projects are classified using MSBuild properties:
 **What happens:**
 - `Test-DotNet` task runs tests
 - Test results written to `Output/testresults/`
-- Code coverage collected if `$CollectCoverage` is set
+- Code coverage collected if `$SkipCoverage` is not set
 
 ### Default (None of the above)
 

@@ -99,11 +99,6 @@ Enter-Build {
                 -InstallationPolicy Trusted
         }
     }
-
-    # SkipCoverage overrides any RequiredCodeCoverage set in module body (Enter-Build runs after body)
-    if ($SkipCoverage) {
-        $Script:RequiredCodeCoverage = -1.0
-    }
 }
 
 ## Aggregate tasks

@@ -38,11 +38,11 @@ Add-BuildTask TestModule @{
                     Path = "$BuildRoot/[Tt]ests" | Convert-Path
                 }
 
-                if ($Script:RequiredCodeCoverage -gt 0.00) {
+                if ($Script:PassingCodeCoverage -gt 0.00) {
                     $Pester += @{
                         CodeCoveragePath          = [IO.Path]::ChangeExtension($ManifestPath, ".psm1")
                         CodeCoverageOutputPath    = "$TestResultsRoot/coverage.xml"
-                        CodeCoveragePercentTarget = $RequiredCodeCoverage
+                        CodeCoveragePercentTarget = $PassingCodeCoverage
                     }
                 }
 

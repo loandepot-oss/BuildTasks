@@ -39,7 +39,7 @@ function Test-WithPester {
 
         # Code coverage percent as a decimal
         [Parameter(ParameterSetName = "CodeCoverage", Mandatory)]
-        $CodeCoveragePercentTarget = $Script:RequiredCodeCoverage
+        $CodeCoveragePercentTarget = $Script:PassingCodeCoverage
     )
 
     if (!$Version) {

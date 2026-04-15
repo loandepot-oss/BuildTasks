@@ -53,8 +53,8 @@ Invoke-Build Build, Test
 # Run tests
 Invoke-Build Test-DotNet
 
-# Run tests with coverage
-Invoke-Build Test-DotNet -CollectCoverage
+# Run tests without coverage
+Invoke-Build Test-DotNet -SkipCoverage
 
 # Generate coverage report
 Invoke-Build Convert-Coverage

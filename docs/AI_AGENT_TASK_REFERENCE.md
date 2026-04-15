@@ -166,13 +166,13 @@ Invoke-Build Build-DotNet
 dotnet test $dotnetSolution --no-build -logger trx -results-directory $TestResultsRoot -configuration $Configuration
 ```
 
-**With coverage** (if `$CollectCoverage` is true):
+**With coverage** (if `$SkipCoverage` is not true):
 ```powershell
 dotnet coverage collect "dotnet test $dotnetSolution --no-build ..." --output "$TestResultsRoot/coverage/$Name.xml" --output-format xml
 ```
 
 **Coverage is enabled when:**
-- `$CollectCoverage` switch is set
+- `$SkipCoverage` switch is not set
 - `$SonarProjectKey` is set (SonarQube requires coverage)
 
 **When to use:**
@@ -183,7 +183,6 @@ dotnet coverage collect "dotnet test $dotnetSolution --no-build ..." --output "$
 **Example:**
 ```powershell
 Invoke-Build Test-DotNet
-Invoke-Build Test-DotNet -CollectCoverage
 ```
 
 ---
@@ -565,7 +564,7 @@ reportgenerator -reports:"$TestResultsRoot/coverage/*.xml" -targetdir:"$TestResu
 
 **Example:**
 ```powershell
-Invoke-Build Test-DotNet -CollectCoverage
+Invoke-Build Test-DotNet
 Invoke-Build Convert-Coverage
 ```
 

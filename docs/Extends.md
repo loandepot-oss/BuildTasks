@@ -86,9 +86,9 @@ Parameter discovery order (depth-first recursion):
 ┌─────────────────────────────────────────────────────────────────────┐
 │ PARAMETER DISCOVERY (depth-first)                                   │
 │                                                                     │
-│  1. common/base.ps1     → $Clean, $CollectCoverage                  │
+│  1. common/base.ps1     → $Clean, $SkipCoverage                     │
 │  2. helm/base.ps1       → $HelmChartRoot, $ChartName                │
-│  3. common/base.ps1     → $Clean, $CollectCoverage    (same, no-op) │
+│  3. common/base.ps1     → $Clean, $SkipCoverage       (same, no-op) │
 │  4. dotnet/base.ps1     → $Configuration, $Solution,                |
 |                           $dotnetSolution, $dotnetOptions,          │
 │                      $TargetFramework = "net10.0",  ← registered    │
