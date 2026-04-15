@@ -14,7 +14,7 @@ Add-BuildTask ImportModule {
         Import-Module -Name $script:ManifestPath -Force -ErrorAction Stop -Verbose:$false
     } catch {
         Write-Warning "Failed to import module '$script:ModuleName' from '$script:ManifestPath'"
-        Write-Warning $_.Message
+        Write-Warning $_.Exception.Message
         Get-ChildItem (Split-Path $script:ManifestPath) -Recurse | Out-String -Width 120 | Out-Host
         throw $_
     }
