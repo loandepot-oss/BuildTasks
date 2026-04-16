@@ -82,18 +82,17 @@ Enter-Build {
         }
         $found[0] | Convert-Path
     }
-    $script:dotnetSolutionName = Split-Path $script:dotnetSolution -LeafBase
-    $script:SolutionName = $script:dotnetSolutionName
-    $script:dotnetOutputPath = Join-Path $script:OutputPath $script:dotnetSolutionName
+    $script:SolutionName = Split-Path $script:dotnetSolution -LeafBase
+    $script:SolutionOutputPath = Join-Path $script:OutputPath $script:SolutionName
     # This is used in Directory.build.props to configure the default output directory for dotnet restore and build (and publish?)
-    $Env:LDBUILD_BINARIESDIRECTORY = $script:OutputPath
+    $Env:LDBUILD_OUTPUT_ROOT = $script:OutputPath
 
     # The DotNetPublishRoot is the "publish" folder within the Output (used for dotnet publish output)
-    $script:DotNetPublishRoot ??= Join-Path $script:dotnetOutputPath publish
-    $script:DotNetPackRoot ??= Join-Path $script:dotnetOutputPath nuget
-    $Script:TestResultsRoot = Join-Path $script:dotnetOutputPath testresults
-    New-Item -Type Directory -Path $TestResultsRoot -Force | Out-Null
-    $script:UniversalPackageRoot ??= Join-Path $script:dotnetOutputPath universal
+    $script:DotNetPublishRoot ??= Join-Path $script:OutputPath publish
+    $script:DotNetPackRoot ??= Join-Path $script:OutputPath nuget
+
+    $script:SolutionTestResultsRoot = Join-Path $Script:TestResultsRoot $script:SolutionName
+    New-Item -Type Directory -Path $SolutionTestResultsRoot -Force | Out-Null
     $script:DotNetVersion ??= $Env:DOTNET_VERSION ?? (dotnet --version)
     $script:TargetFramework ??= $Env:DOTNET_TARGET_FRAMEWORK ?? ("net" + $script:DotNetVersion.Split(".")[0..1] -join ".")
     $script:TargetRuntime ??= $ENV:DOTNET_TARGET_RUNTIME ?? ($IsLinux ? "linux-x64" : "win-x64")
@@ -109,14 +108,13 @@ Enter-Build {
     $script:UPackPublishUri ??= $Env:UPACK_PUBLISH_URI ?? "https://nuget.loandepot.com"
     $script:UPackFeed ??= $Env:UPACK_FEED_NAME ?? "build-output"
 
-    Write-Build Cyan "Initializing DotNet build variables (dotnetSolution: $script:dotnetSolution)"
+    Write-Build Cyan "Initializing DotNet task variables (Solution: $script:dotnetSolution)"
     Write-Build Cyan "  Configuration: $script:Configuration"
-    Write-Build Cyan "  Solution project: $script:dotnetSolution"
-    Write-Build Cyan "  dotnetOutputPath: $script:dotnetOutputPath"
+    Write-Build Cyan "  dotnetSolution: $script:dotnetSolution"
+    Write-Build Cyan "  SolutionOutputPath: $script:SolutionOutputPath"
     Write-Build Cyan "  DotNetPublishRoot: $DotNetPublishRoot"
     Write-Build Cyan "  DotNetPackRoot: $DotNetPackRoot"
-    Write-Build Cyan "  TestResultsRoot: $TestResultsRoot"
-    Write-Build Cyan "  UniversalPackageRoot: $UniversalPackageRoot"
+    Write-Build Cyan "  SolutionTestResultsRoot: $SolutionTestResultsRoot"
     Write-Build Cyan "  DotNetProjects: $(($script:dotnetProjects).Count)"
     Write-Build Cyan "  DotNetTestProjects: $(($script:dotnetTestProjects).Count)"
     Write-Build Cyan "  NuGetPublishUri: $NuGetPublishUri"
@@ -130,24 +128,22 @@ Enter-Build {
 
 }
 #endregion
-## DotNet aggregate tasks
-Add-BuildTask DotNetCI @(
+
+# Add the dotnet tasks to the common tasks
+$script:InitializeTasks = @(
     # In CI pipelines (or if you specify $Clean)
-    # Run the Clean-Output task before the rest of the build tasks
     if ($BuildSystem -ne "None" -or $Script:Clean) {
+        # Run the Clean-Output task before the rest of the build tasks
         "Clean-Output"
     }
-    "Restore-DotNet"
-    "Restore-DotNetTools"
-    "Get-Version"
-    "Build-DotNet"
-    "Test-DotNet"
-    "Convert-Trx2JUnit"
-    "Convert-Coverage"
-    "Pack-DotNet"
-    "Push-DotNet"
-    "Publish-DotNet"
-)
+) + $InitializeTasks + @("Restore-DotNet")
+
+$script:BuildTasks += @("Build-DotNet")
+$script:PublishTasks += @("Pack-DotNet", "Publish-DotNet")
+$script:TestTasks += $script:BuildSystem -eq "None" ? @("Test-DotNet") : @("Test-DotNet", "Convert-Trx2JUnit", "Convert-Coverage")
+$script:PushTasks += @("Push-DotNet")
+$script:CheckpointTasks += @()
+
 foreach ($taskfile in Get-ChildItem -Path $PSScriptRoot -Filter *.Task.ps1) {
     # Write-Information "$($PSStyle.Foreground.BrightBlue)    $($taskfile.FullName)$($PSStyle.Reset)"
     . $taskfile.FullName

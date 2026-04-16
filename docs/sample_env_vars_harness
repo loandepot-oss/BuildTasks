@@ -28,7 +28,7 @@ CI_REPO_LINK                                       https://github.com/loandepot�
 CI_REPO_REMOTE                                     https://github.com/loandepot…
 configuration                                      Release
 docker_build_matrix                                {"image":[{"solution":"LD.EP…
-docker_context                                     
+docker_context
 dockerfile                                         Dockerfile
 DOTNET_GENERATE_ASPNET_CERTIFICATE                 false
 DOTNET_NOLOGO                                      true
@@ -109,7 +109,7 @@ HARNESS_GRADLE_PLUGIN_VERSION                      0.0.5
 HARNESS_HAR_SERVICE_ENDPOINT                       **************
 HARNESS_IMAGE_SECRET                               {"crazusw2dvosl1.azurecr.io"…
 HARNESS_LE_DELEGATE_LOG_URL                        https://app.harness.io/log-s…
-HARNESS_LE_DELEGATE_TI_URL                         
+HARNESS_LE_DELEGATE_TI_URL
 HARNESS_LOG_PREFIX                                 lNGtpo0eSQSP_hEzSLRCrg/pipel…
 HARNESS_NODE_INDEX                                 0
 HARNESS_NODE_TOTAL                                 1
@@ -135,7 +135,7 @@ HARNESS_TMP_PATH                                   /addon/tmp
 HARNESS_USER_ID                                    B1dluvy_RTSymtWymdZCKQ
 HARNESS_USERNAME_API                               **************
 HARNESS_WORKSPACE                                  /harness
-helm_chart                                         
+helm_chart
 HOME                                               /root
 HOSTNAME                                           harnessci-build-4z5mln5z
 KUBERNETES_PORT                                    tcp://10.210.96.1:443
@@ -147,7 +147,7 @@ KUBERNETES_SERVICE_HOST                            10.210.96.1
 KUBERNETES_SERVICE_PORT                            443
 KUBERNETES_SERVICE_PORT_HTTPS                      443
 LABELS                                             {"azure.workload.identity/us…
-LDBUILD_BINARIESDIRECTORY                          /harness/LD.Shared.Enterpris…
+LDBUILD_OUTPUT_ROOT                          /harness/LD.Shared.Enterpris…
 LDBUILD_TARGET_RUNTIME                             linux-x64
 NUGET_XMLDOC_MODE                                  skip
 OUTPUT_ROOT                                        /harness/LD.Shared.Enterpris…
@@ -159,9 +159,9 @@ PLUGIN_PIPELINE                                    build_eps
 POWERSHELL_DISTRIBUTION_CHANNEL                    PSDocker-DotnetSDK-Debian-12
 PSModulePath                                       /root/.local/share/powershel…
 publish_nuget                                      true
-registry                                           
+registry
 repository                                         LD.Shared.EnterprisePlatform…
 solution                                           LD.EPS
-SOLUTIONS                                          
+SOLUTIONS
 TERM                                               xterm
-test_filter                                        
+test_filter

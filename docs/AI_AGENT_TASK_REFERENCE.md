@@ -68,7 +68,7 @@ Invoke-Build CI
 
 ### Restore-DotNet
 
-**File:** `tasks/Restore-DotNet.Task.ps1`
+**File:** `dotnet/Restore-DotNet.Task.ps1`
 
 **Purpose:** Restores NuGet packages for the solution
 
@@ -106,7 +106,7 @@ Invoke-Build Restore-DotNet
 
 ### Build-DotNet
 
-**File:** `tasks/Build-DotNet.Task.ps1`
+**File:** `dotnet/Build-DotNet.Task.ps1`
 
 **Purpose:** Compiles all projects in the solution
 
@@ -144,7 +144,7 @@ Invoke-Build Build-DotNet
 
 ### Test-DotNet
 
-**File:** `tasks/Test-DotNet.Task.ps1`
+**File:** `dotnet/Test-DotNet.Task.ps1`
 
 **Purpose:** Runs unit tests and generates test results
 
@@ -190,7 +190,7 @@ Invoke-Build Test-DotNet -CollectCoverage
 
 ### Publish-DotNet
 
-**File:** `tasks/Publish-DotNet.Task.ps1`
+**File:** `dotnet/Publish-DotNet.Task.ps1`
 
 **Purpose:** Creates deployment artifacts for publishable projects
 
@@ -247,7 +247,7 @@ Invoke-Build Publish-DotNet
 
 ### Pack-DotNet
 
-**File:** `tasks/Pack-DotNet.Task.ps1`
+**File:** `dotnet/Pack-DotNet.Task.ps1`
 
 **Purpose:** Creates NuGet packages for packable projects
 
@@ -291,7 +291,7 @@ Invoke-Build Pack-DotNet
 
 ### Push-DotNet
 
-**File:** `tasks/Push-DotNet.Task.ps1`
+**File:** `dotnet/Push-DotNet.Task.ps1`
 
 **Purpose:** Pushes NuGet packages to feed
 
@@ -325,7 +325,7 @@ Invoke-Build Push-DotNet
 
 ### Clean-DotNet
 
-**File:** `tasks/Clean-DotNet.Task.ps1`
+**File:** `dotnet/Clean-DotNet.Task.ps1`
 
 **Purpose:** Cleans build outputs via `dotnet clean`
 
@@ -351,7 +351,7 @@ Invoke-Build Clean-DotNet
 
 ### Restore-DotNetTools
 
-**File:** `tasks/Restore-DotNetTools.Task.ps1`
+**File:** `dotnet/Restore-DotNetTools.Task.ps1`
 
 **Purpose:** Restores .NET local tools from `dotnet-tools.json`
 
@@ -383,7 +383,7 @@ Invoke-Build Restore-DotNetTools
 
 ### Convert-Trx2JUnit
 
-**File:** `tasks/Convert-Trx2JUnit.Task.ps1`
+**File:** `dotnet/Convert-Trx2JUnit.Task.ps1`
 
 **Purpose:** Converts TRX test results to JUnit format
 
@@ -410,7 +410,7 @@ Invoke-Build Test-DotNet, Convert-Trx2JUnit
 
 ### Get-Version
 
-**File:** `tasks/Get-Version.Task.ps1`
+**File:** `common/Get-Version.Task.ps1`
 
 **Purpose:** Generates semantic version using GitVersion
 
@@ -471,7 +471,7 @@ Invoke-Build Get-Version
 
 ### InstallGitVersion
 
-**File:** `tasks/Get-Version.Task.ps1` (internal task)
+**File:** `common/Get-Version.Task.ps1` (internal task)
 
 **Purpose:** Ensures GitVersion tool is available
 
@@ -487,7 +487,7 @@ Invoke-Build Get-Version
 
 ### Initialize-Git
 
-**File:** `tasks/Initialize-Git.Task.ps1`
+**File:** `common/Initialize-Git.Task.ps1`
 
 **Purpose:** Initializes git repository if needed
 
@@ -506,7 +506,7 @@ Invoke-Build Get-Version
 
 ### DotNetDockerBuild
 
-**File:** `tasks/DotNetDockerBuild.Task.ps1`
+**File:** `archive/DotNetDockerBuild.Task.ps1`
 
 **Purpose:** Builds Docker images from published artifacts
 
@@ -541,7 +541,7 @@ Invoke-Build DotNetDockerBuild
 
 ### Convert-Coverage
 
-**File:** `tasks/Convert-Coverage.Task.ps1`
+**File:** `dotnet/Convert-Coverage.Task.ps1`
 
 **Purpose:** Generates HTML code coverage reports
 
@@ -575,7 +575,7 @@ Invoke-Build Convert-Coverage
 
 ### SonarQubeStart
 
-**File:** `tasks/SonarQubeStart.Task.ps1`
+**File:** `archive/SonarQubeStart.Task.ps1`
 
 **Purpose:** Starts SonarQube analysis
 
@@ -601,7 +601,7 @@ dotnet sonarscanner begin /k:"$SonarProjectKey" /d:sonar.host.url="$SonarHostURL
 
 ### SonarQubeEnd
 
-**File:** `tasks/SonarQubeEnd.Task.ps1`
+**File:** `archive/SonarQubeEnd.Task.ps1`
 
 **Purpose:** Completes SonarQube analysis
 
@@ -624,7 +624,7 @@ dotnet sonarscanner end /d:sonar.login="$SonarToken"
 
 ### Pack-Helm
 
-**File:** `tasks/Pack-Helm.Task.ps1`
+**File:** `helm/Pack-Helm.Task.ps1`
 
 **Purpose:** Packages Helm charts
 
@@ -650,7 +650,7 @@ Invoke-Build Pack-Helm
 
 ### Push-Helm
 
-**File:** `tasks/Push-Helm.Task.ps1`
+**File:** `helm/Push-Helm.Task.ps1`
 
 **Purpose:** Pushes Helm charts to Azure Container Registry
 
@@ -669,7 +669,7 @@ helm push $ChartPackage oci://$ACRName.azurecr.io/helm
 
 ### Test-Helm
 
-**File:** `tasks/Test-Helm.Task.ps1`
+**File:** `helm/Test-Helm.Task.ps1`
 
 **Purpose:** Validates Helm chart with kubeconform
 
@@ -691,7 +691,7 @@ helm template $ChartPath | kubeconform -strict -summary
 
 ### Clean-Output
 
-**File:** `tasks/Clean-Output.Task.ps1`
+**File:** `common/Clean-Output.Task.ps1`
 
 **Purpose:** Removes output directory
 
@@ -716,7 +716,7 @@ Invoke-Build Clean-Output
 
 ### Install-BuildDependencies
 
-**File:** `tasks/Install-BuildDependencies.Task.ps1`
+**File:** `common/Install-BuildDependencies.Task.ps1`
 
 **Purpose:** Installs required build tools
 
@@ -734,7 +734,7 @@ Invoke-Build Clean-Output
 
 ### Tag-Source
 
-**File:** `tasks/Tag-Source.Task.ps1`
+**File:** `common/Tag-Source.Task.ps1`
 
 **Purpose:** Creates git tag for version
 
@@ -758,7 +758,7 @@ git push origin "v$Version"
 
 ### Pack-UniversalPackage
 
-**File:** `tasks/Pack-UniversalPackage.Task.ps1`
+**File:** `common/Pack-UniversalPackage.Task.ps1`
 
 **Purpose:** Creates ProGet Universal Packages
 
@@ -778,7 +778,7 @@ git push origin "v$Version"
 
 ### Connect-AzAccount
 
-**File:** `tasks/Connect-AzAccount.Task.ps1`
+**File:** `common/Connect-AzAccount.Task.ps1`
 
 **Purpose:** Authenticates to Azure
 
@@ -790,7 +790,7 @@ git push origin "v$Version"
 
 ### Connect-AzACR
 
-**File:** `tasks/Connect-AzACR.Task.ps1`
+**File:** `common/Connect-AzACR.Task.ps1`
 
 **Purpose:** Authenticates to Azure Container Registry
 
@@ -909,8 +909,8 @@ Tasks use these environment variables:
 
 | Variable | Purpose | Set By |
 |----------|---------|--------|
-| `$Env:LDBUILD_BINARIESDIRECTORY` | Output root path | `_Initialize.ps1` |
-| `$Env:LDBUILD_TARGET_RUNTIME` | Runtime identifier | `_Initialize.ps1` |
+| `$Env:LDBUILD_OUTPUT_ROOT` | Output root path | `common/base.ps1` |
+| `$Env:LDBUILD_TARGET_RUNTIME` | Runtime identifier | `common/base.ps1` |
 | `$Env:BUILD_COUNT` | Build number | CI system |
 | `$Env:NUGET_API_KEY` | NuGet push key | CI system |
 | `$Env:SONARQUBE_PROJECTKEY` | SonarQube project | CI system |

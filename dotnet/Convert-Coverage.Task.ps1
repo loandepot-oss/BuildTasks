@@ -1,22 +1,22 @@
 Add-BuildTask Convert-Coverage @{
     If   = { $Script:CollectCoverage }
     Jobs = {
-        Set-Location $TestResultsRoot
+        Set-Location $SolutionTestResultsRoot
         # ------------------------------
         dotnet reportgenerator -reports:'./coverage/*.xml' `
             -targetdir:'./coverage' `
             -reporttypes:'Html;MarkdownSummaryGithub;TextSummary' `
             -filefilters:'+*;-/_*' `
             -title:"$script:ProductName" `
-            -tag:"$(${script:Version}.SemVer)_${script:PipelineId}_${script:PipelineExecutionId}"
+            -tag:"$(${script:Version}.InformationalVersion)"
 
         switch ($script:BuildSystem) {
             "AzureDevOps" {
-                Write-Build Gray "##vso[task.uploadsummary]$TestResultsRoot/coverage/SummaryGithub.md"
+                Write-Build Gray "##vso[task.uploadsummary]$SolutionTestResultsRoot/coverage/SummaryGithub.md"
             }
             "Harness" {
                 # https://developer.harness.io/docs/continuous-integration/use-ci/annotate-builds/
-                hcli annotate --context test-summary --summary-file "$TestResultsRoot/coverage/SummaryGithub.md"
+                hcli annotate --context test-summary --summary-file "$SolutionTestResultsRoot/coverage/SummaryGithub.md"
             }
             "GitHubActions" {
                 Get-Content ./coverage/SummaryGithub.md -Raw

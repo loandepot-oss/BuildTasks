@@ -1,12 +1,12 @@
 Add-BuildTask Convert-Trx2JUnit @{
-    If      = { if ($script:TargetFramework -eq "net8.0") { 
+    If      = { if ($script:TargetFramework -eq "net8.0") {
         dotnet tool list trx2junit | Select-Object -Skip 2
-    } else { 
-        (dotnet tool list trx2junit --format json | ConvertFrom-Json).data
-    } }
+        } else {
+            (dotnet tool list trx2junit --format json | ConvertFrom-Json).data
+        } }
     Partial = $true
     Input   = {
-        Get-ChildItem $TestResultsRoot/*.trx
+        Get-ChildItem $SolutionTestResultsRoot/*.trx
     }
     Output  = {
         process {
@@ -14,8 +14,8 @@ Add-BuildTask Convert-Trx2JUnit @{
         }
     }
     Jobs    = {
-        Get-ChildItem $TestResultsRoot/*.trx | ForEach-Object -ThrottleLimit ([Environment]::ProcessorCount - 1) -Parallel { 
-            dotnet trx2junit $_ | Select-String -Pattern "Converting\s'" 
-        } 
+        Get-ChildItem $SolutionTestResultsRoot/*.trx | ForEach-Object -ThrottleLimit ([Environment]::ProcessorCount - 1) -Parallel {
+            dotnet trx2junit $_ | Select-String -Pattern "Converting\s'"
+        }
     }
 }

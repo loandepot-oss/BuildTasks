@@ -9,8 +9,7 @@ param(
     [ValidateScript(
         {
             @(
-                "../*BuildTasks/dotnet/base.ps1"
-                "../*BuildTasks/helm/base.ps1"
+                "../*BuildTasks/common/base.ps1"
             ) | Convert-Path
         }
     )]
@@ -30,3 +29,14 @@ if ($MyInvocation.ScriptName -notlike '*Invoke-Build.ps1') {
     }
     exit 0
 }
+# Define your preferred default build for local dev:
+Add-BuildTask . Get-Version, Tag-Source
+
+# Each build is responsible to define the five core tasks for CI
+# But each base adds opinionated tasks to these variables
+# So it's usually safe to just use these:
+Add-BuildTask Initialize $script:InitializeTasks
+Add-BuildTask Build $script:BuildTasks
+Add-BuildTask Test $script:TestTasks
+Add-BuildTask Publish $script:PublishTasks
+Add-BuildTask Push $script:PushTasks

@@ -44,20 +44,15 @@ Enter-Build {
 }
 #endregion
 
-## Helm aggregate tasks
-Add-BuildTask HelmCI @(
-    # In CI pipelines (or if you specify $Clean)
-    # Run the Clean-Output task before the rest of the build tasks
-    if ($BuildSystem -ne "None" -or $Script:Clean) {
-        "Clean-Output"
-    }
-    "Install-RequiredModules"
-    "Get-Version"
-    "Build-Helm"
-    "Test-Helm"
-    "Pack-Helm"
-    "Push-Helm"
-)
+
+# Add the helm tasks to the common tasks
+$script:InitializeTasks += @("Install-Helm", "Restore-Helm")
+$script:BuildTasks += @("Build-Helm")
+$script:PublishTasks += @("Package-Helm")
+$script:TestTasks += @("Test-Helm")
+$script:PushTasks += @("Push-Helm")
+$script:CheckpointTasks += @()
+
 foreach ($taskfile in Get-ChildItem -Path $PSScriptRoot -Filter *.Task.ps1) {
     # Write-Information "$($PSStyle.Foreground.BrightBlue)    $($taskfile.FullName)$($PSStyle.Reset)"
     . $taskfile.FullName

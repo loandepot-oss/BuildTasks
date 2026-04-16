@@ -2,7 +2,7 @@ Add-BuildTask Test-DotNet @{
     Inputs  = {
         $Projects = $dotnetTestProjects | ForEach-Object { Join-Path (Split-Path $dotnetSolution) $_ }
         $Projects
-        
+
         # Also include source files from each project directory
         foreach ($Proj in $Projects) {
             $ProjectDir = Split-Path $Proj -Parent
@@ -13,17 +13,17 @@ Add-BuildTask Test-DotNet @{
     Outputs = {
         # Return any .trx files in the test results directory
         # dotnet test generates .trx files with machine/user-based names, not project names
-        $TrxFiles = Get-ChildItem $TestResultsRoot -Filter "*.trx" -ErrorAction SilentlyContinue
-        
+        $TrxFiles = Get-ChildItem $SolutionTestResultsRoot -Filter "*.trx" -ErrorAction SilentlyContinue
+
         if ($TrxFiles) {
             $TrxFiles | Select-Object -ExpandProperty FullName
         } else { $BuildRoot }
     }
     Jobs    = "Build-DotNet", {
-        
+
         $local:options = @{
-            "-logger"            = "trx" 
-            "-results-directory" = $TestResultsRoot
+            "-logger"            = "trx"
+            "-results-directory" = $SolutionTestResultsRoot
             "-configuration"     = $configuration
         } + $script:dotnetOptions
 
@@ -33,10 +33,10 @@ Add-BuildTask Test-DotNet @{
             $options.GetEnumerator() | ForEach-Object {
                 $Command += " -$($_.Key) $($_.Value)"
             }
-            $Command += " -p:SolutionName=$dotnetSolutionName"
+            $Command += " -p:SolutionName=$SolutionName"
             $Name = (Split-Path $dotnetSolution -LeafBase).ToLower()
-            Write-Build Yellow "dotnet coverage collect '$Command' --output '$TestResultsRoot/coverage/$Name.xml' --output-format xml"
-            dotnet coverage collect $Command --output "$TestResultsRoot/coverage/$Name.xml" --output-format xml
+            Write-Build Yellow "dotnet coverage collect '$Command' --output '$SolutionTestResultsRoot/coverage/$Name.xml' --output-format xml"
+            dotnet coverage collect $Command --output "$SolutionTestResultsRoot/coverage/$Name.xml" --output-format xml
         } else {
             Write-Build Yellow "dotnet test $dotnetSolution --no-build $(($options.GetEnumerator().ForEach({"-$($_.key) $($_.value)"})) -join ' ')"
             dotnet test $dotnetSolution --no-build @options

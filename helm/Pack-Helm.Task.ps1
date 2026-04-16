@@ -1,4 +1,9 @@
-Add-BuildTask Pack-Helm @{
+# The actual helm command is helm package
+# But we alias it as pack and publish for consistency with other frameworks
+Add-BuildTask Pack-Helm Package-Helm
+Add-BuildTask Publish-Helm Pack-Helm
+
+Add-BuildTask Package-Helm @{
     Inputs  = { Get-ChildItem $script:HelmCharts -File -Recurse }
     Outputs = {
         foreach ($Chart in $script:HelmCharts) {

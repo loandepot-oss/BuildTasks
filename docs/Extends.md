@@ -252,17 +252,17 @@ $script:_BuildBaseInitialized = $true
 └──────────────────────────────┴──────────────────────────────────────┘
 ```
 
-## `$BuildRoot` Flow with the Modern `buildscripts/` Architecture
+## `$BuildRoot` Flow with the Framework Folder Architecture
 
-The modern approach uses composable scripts in `buildscripts/` (`always.ps1`, `dotnet.ps1`, `helm.ps1`) with `Enter-Build` for heavy initialization. Here's how `$BuildRoot` flows through the entire lifecycle.
+The modern approach uses composable scripts in framework folders (`common/base.ps1`, `dotnet/base.ps1`, `helm/base.ps1`) with `Enter-Build` for heavy initialization. Here's how `$BuildRoot` flows through the entire lifecycle.
 
 ### The Extends Chain
 
 ```
 extend.build.ps1  (C:\XDL\LD.Shared.EnterprisePlatformServices.API\)
-  ├── Extends: helm/base.ps1    (C:\XDL\LD.Platform.BuildTasks\buildscripts\)
+  ├── Extends: helm/base.ps1    (C:\XDL\LD.Platform.BuildTasks\helm\)
   │     └── Extends: common/base.ps1
-  └── Extends: dotnet/base.ps1  (C:\XDL\LD.Platform.BuildTasks\buildscripts\)
+  └── Extends: dotnet/base.ps1  (C:\XDL\LD.Platform.BuildTasks\dotnet\)
         └── Extends: common/base.ps1  (diamond -- guarded)
 ```
 
@@ -335,7 +335,7 @@ Invoke-Build processes scripts **base-first → derived-last** (depth-first). Ea
 │  ▼                                                                  │
 │  BB[3] dotnet/base.ps1 Enter-Build:                                 │
 │  │  $BuildRoot = ...EnterprisePlatformServices.API\  (redirected)  │
-│  │  Sets $dotnetOutputPath, runs dotnet sln list, etc.             │
+│  │  Sets $SolutionOutputPath, runs dotnet sln list, etc.             │
 │  ▼                                                                  │
 │  BB[4] extend.build.ps1:  (no Enter-Build defined)                 │
 │                                                                     │
@@ -492,8 +492,8 @@ Each script registers its own `Enter-Build` block. They run **in inheritance ord
 │     │  $BuildRoot = ...EnterprisePlatformServices.API\             │
 │     │  ┌─────────────────────────────────────────────┐             │
 │     │  │ # $TargetFramework = "net8.0" (final value) │             │
-│     │  │ $script:dotnetOutputPath = Join-Path        │             │
-│     │  │    $OutputPath $dotnetSolutionName           │             │
+│     │  │ $script:SolutionOutputPath = Join-Path        │             │
+│     │  │    $OutputPath $SolutionName           │             │
 │     │  │ dotnet sln list → $dotnetProjects           │             │
 │     │  │ dotnet --version → $DotNetVersion           │             │
 │     │  └─────────────────────────────────────────────┘             │

@@ -266,7 +266,7 @@ For AI systems that support persistent memories or skills, create memories for:
 
 1. **Repository location:** `C:\LDX\LD.Platform.BuildTasks\`
 2. **Sibling repository pattern:** Not a NuGet package, cloned alongside consumer projects
-3. **Key files:** `tasks/_Initialize.ps1`, `Directory.Build.props`, `GitVersion.yml`
+3. **Key files:** `scripts/Initialize.ps1`, `Directory.Build.props`, `GitVersion.yml`
 4. **Common issues:** TargetFramework mismatch, SpecRun path handling, package downgrades
 5. **Implementation guide:** `BUILD_SYSTEM_IMPLEMENTATION_PROMPT.MD`
 

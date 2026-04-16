@@ -9,13 +9,15 @@ This document provides AI agents with quick reference information for common ope
 ```
 C:\LDX\
 ├── LD.Platform.BuildTasks/          # Shared build system (this repo)
-│   ├── tasks/                       # Reusable Invoke-Build tasks
+│   ├── common/                      # Common tasks (versioning, docker, git, etc.)
+│   ├── dotnet/                      # .NET build tasks and base script
+│   ├── helm/                        # Helm chart tasks and base script
 │   ├── scripts/                     # Utility scripts
 │   ├── Directory.Build.props        # Output path template
 │   ├── GitVersion.yml               # Versioning rules
 │   └── BUILD_SYSTEM_IMPLEMENTATION_PROMPT.MD
 └── MyProject/                       # Consumer project
-    ├── build.build.ps1              # References ../LD.Platform.BuildTasks/tasks
+    ├── build.build.ps1              # Extends ../LD.Platform.BuildTasks/dotnet/base.ps1
     ├── Directory.Build.props        # Centralized output config
     ├── MyProject.sln                # Root-level solution
     └── SubDir/
@@ -103,44 +105,36 @@ Invoke-Build Build-DotNet -WhatIf
 ### build.build.ps1 (Consumer Project)
 
 ```powershell
+<#
+.SYNOPSIS
+    ./build.build.ps1
+.EXAMPLE
+    Invoke-Build
+#>
 [CmdletBinding()]
 param(
-    [ValidateSet('Debug', 'Release')]
-    [string]$Configuration = 'Release',
-    [switch]$Clean,
-    [switch]$CollectCoverage,
-    [string]$Solution = "*",
-    $TargetFramework = "net8.0",  # MUST match project TFM
-    [ValidateSet('linux-x64','win-x64')]
-    $TargetRuntime
+    [ValidateScript(
+        {
+            @(
+                "../*BuildTasks/dotnet/base.ps1"
+            ) | Convert-Path
+        }
+    )]
+    $Extends
 )
 
-. $PSScriptRoot/../LD.Platform.BuildTasks/scripts/PSFormatting.ps1
-
-$Tasks = "../LD.Platform.BuildTasks/tasks" | Convert-Path
-
-## Self-contained build script
+## Self-contained build script - can be invoked directly or via Invoke-Build
 if ($MyInvocation.ScriptName -notlike '*Invoke-Build.ps1') {
-    foreach ($taskDir in $Tasks) {
-        $bootstrap = Join-Path $taskDir "_BootStrap.ps1"
-        if (Test-Path $bootstrap) {
-            . $bootstrap
-        }
-    }
+    Write-Information "Bootstrap Build Dependencies" -Tag "InvokeBuild"
+    . (Convert-Path ../*BuildTasks/scripts/Bootstrap.ps1)
+
     Invoke-Build -File $MyInvocation.MyCommand.Path @PSBoundParameters -Result Result
+
     if ($Result.Error) {
         $Error[-1].ScriptStackTrace | Out-Host
         exit 1
     }
     exit 0
-}
-
-## Initialize build variables and import tasks
-foreach($taskDir in $Tasks) {
-    $initialize = Join-Path $taskDir "_Initialize.ps1"
-    if (Test-Path $initialize) {
-        . $initialize
-    }
 }
 ```
 
@@ -151,8 +145,8 @@ foreach($taskDir in $Tasks) {
   <PropertyGroup>
     <SolutionName Condition="'$(SolutionName)' == ''">shared</SolutionName>
 
-    <RootOutputPath Condition="'$(LDBUILD_BINARIESDIRECTORY)' == ''">$(MSBuildThisFileDirectory)Output/$(SolutionName)/</RootOutputPath>
-    <RootOutputPath Condition="'$(LDBUILD_BINARIESDIRECTORY)' != ''">$(LDBUILD_BINARIESDIRECTORY)/$(SolutionName)/</RootOutputPath>
+    <RootOutputPath Condition="'$(LDBUILD_OUTPUT_ROOT)' == ''">$(MSBuildThisFileDirectory)Output/$(SolutionName)/</RootOutputPath>
+    <RootOutputPath Condition="'$(LDBUILD_OUTPUT_ROOT)' != ''">$(LDBUILD_OUTPUT_ROOT)/$(SolutionName)/</RootOutputPath>
 
     <BaseOutputPath>$(RootOutputPath)bin/$(MSBuildProjectName)</BaseOutputPath>
     <BaseIntermediateOutputPath>$(RootOutputPath)obj/$(MSBuildProjectName)</BaseIntermediateOutputPath>
@@ -240,8 +234,8 @@ ENTRYPOINT ["dotnet", "MyApp.dll"]
 | `$BuildSystem` | CI/CD platform | `"AzureDevOps"`, `"GithubActions"`, `"None"` |
 | `$OutputPath` | Root output directory | `C:\LDX\MyProject\Output` |
 | `$dotnetSolution` | Solution file path | `C:\LDX\MyProject\MyProject.sln` |
-| `$dotnetSolutionName` | Solution name | `"MyProject"` |
-| `$dotnetOutputPath` | Solution output | `C:\LDX\MyProject\Output\MyProject` |
+| `$SolutionName` | Solution name | `"MyProject"` |
+| `$SolutionOutputPath` | Solution output | `C:\LDX\MyProject\Output\MyProject` |
 | `$DotNetPublishRoot` | Publish artifacts | `C:\LDX\MyProject\Output\MyProject\publish` |
 | `$DotNetPackRoot` | NuGet packages | `C:\LDX\MyProject\Output\MyProject\nuget` |
 | `$TestResultsRoot` | Test results | `C:\LDX\MyProject\Output\testresults` |
@@ -254,8 +248,8 @@ ENTRYPOINT ["dotnet", "MyApp.dll"]
 
 | Variable | Set By | Purpose |
 |----------|--------|---------|
-| `$Env:LDBUILD_BINARIESDIRECTORY` | `_Initialize.ps1` | Output root for MSBuild |
-| `$Env:LDBUILD_TARGET_RUNTIME` | `_Initialize.ps1` | Runtime ID for MSBuild |
+| `$Env:LDBUILD_OUTPUT_ROOT` | `common/base.ps1` | Output root for MSBuild |
+| `$Env:LDBUILD_TARGET_RUNTIME` | `common/base.ps1` | Runtime ID for MSBuild |
 | `$Env:BUILD_COUNT` | CI system | Build number for versioning |
 | `$Env:NUGET_API_KEY` | CI system | NuGet push authentication |
 | `$Env:SONARQUBE_PROJECTKEY` | CI system | SonarQube project |
@@ -536,7 +530,7 @@ jobs:
 | Topic | Location |
 |-------|----------|
 | Build system repository | `C:\LDX\LD.Platform.BuildTasks\` |
-| Shared tasks | `C:\LDX\LD.Platform.BuildTasks\tasks\` |
+| Shared tasks | `C:\LDX\LD.Platform.BuildTasks\` |
 | Invoke-Build docs | `C:\LDX\Invoke-Build\Tasks\Extends\README.md` |
 | GitVersion config | `C:\LDX\LD.Platform.BuildTasks\GitVersion.yml` |
 | Implementation guide | `C:\LDX\LD.Platform.BuildTasks\BUILD_SYSTEM_IMPLEMENTATION_PROMPT.MD` |

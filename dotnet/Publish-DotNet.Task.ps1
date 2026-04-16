@@ -1,16 +1,16 @@
 Add-BuildTask Publish-DotNet @{
     Inputs  = {
         $Projects = $dotnetProjects | ForEach-Object { Join-Path (Split-Path $dotnetSolution) $_ }
-        
+
         foreach ($Proj in $Projects) {
             $ProjectName = Split-Path $Proj -LeafBase
-            
+
             # Check if project is publishable by reading the .csproj file
             # Directory.Build.props sets IsPublishable=false by default, so only projects
             # that explicitly set IsPublishable=true should be published
             $Content = Get-Content $Proj -Raw -ErrorAction SilentlyContinue
             if ($Content -imatch '<IsPublishable>\s*true\s*</IsPublishable>') {
-                $DllPath = Join-Path $script:dotnetOutputPath "bin/$ProjectName/$script:Configuration/$script:TargetFramework/$script:TargetRuntime/$ProjectName.dll"
+                $DllPath = Join-Path $script:SolutionOutputPath "bin/$ProjectName/$script:Configuration/$script:TargetFramework/$script:TargetRuntime/$ProjectName.dll"
                 if (Test-Path $DllPath) { $DllPath }
             }
         }
@@ -20,25 +20,25 @@ Add-BuildTask Publish-DotNet @{
         $Projects = $dotnetProjects | ForEach-Object { Join-Path (Split-Path $dotnetSolution) $_ }
         foreach ($Proj in $Projects) {
             $ProjectName = Split-Path $Proj -LeafBase
-            
+
             $Content = Get-Content $Proj -Raw -ErrorAction SilentlyContinue
             if ($Content -imatch '<IsPublishable>\s*true\s*</IsPublishable>') {
                 # Look for published dll in the publish directory
                 $PublishedDll = Join-Path $script:DotNetPublishRoot "$ProjectName/$ProjectName.dll"
                 $ExistingPublish = Get-Item $PublishedDll -ErrorAction SilentlyContinue
-                
+
                 if ($ExistingPublish) {
                     $ExistingPublish.FullName
                 } else { $BuildRoot }
             }
         }
     }
-    Jobs = "Build-DotNet", {
+    Jobs    = "Build-DotNet", "Pack-DotNet", {
         #! This handles a known issue with dotnet: any csproj identifying itself as Microsoft.NET.Sdk.Web will ALWAYS be published, even if IsPublishable is set to false
         $script:ProjectsToIgnore = @()
-        foreach ($Proj in $dotnetProjects) {          
+        foreach ($Proj in $dotnetProjects) {
             $Content = Get-Content $Proj -Raw -ErrorAction SilentlyContinue
-            if  (($Content -imatch '<Project Sdk=\s*"Microsoft\.NET\.Sdk\.Web"\s*>') -and ($Proj -in $script:dotnetTestProjects)) {
+            if (($Content -imatch '<Project Sdk=\s*"Microsoft\.NET\.Sdk\.Web"\s*>') -and ($Proj -in $script:dotnetTestProjects)) {
                 $script:ProjectsToIgnore += $Proj
             }
         }
@@ -49,9 +49,9 @@ Add-BuildTask Publish-DotNet @{
         }
         $script:DotNetPublishRoot = New-Item $script:DotNetPublishRoot -ItemType Directory -Force -ErrorAction SilentlyContinue | Convert-Path
         $Name = Split-Path $dotnetSolution -LeafBase
-        
+
         $local:options = @{} + $script:dotnetOptions
-        
+
         if (${script:Version}.$Name) {
             $options["p"] = "Version=$(${script:Version}.$Name.InformationalVersion)"
         } else {

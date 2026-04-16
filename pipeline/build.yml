@@ -24,7 +24,7 @@ jobs:
       fetchTags: true
 
     - pwsh: |
-        . $(Pipeline.Workspace)/$(buildTasksPath)/tasks/_BootStrap.ps1
+        . $(Pipeline.Workspace)/$(buildTasksPath)/scripts/Bootstrap.ps1
       displayName: 'Bootstrap'
 
     - pwsh: |
