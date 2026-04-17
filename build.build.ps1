@@ -3,26 +3,23 @@
     ./build.build.ps1
 .EXAMPLE
     Invoke-Build
-.NOTES
-    0.5.0 - Parameterize
-    Add parameters to this script to control the build
 #>
 [CmdletBinding()]
 param(
-    [ValidateScript({"buildscripts\always.ps1"})]
+    [ValidateScript(
+        {
+            @(
+                "../*BuildTasks/common/base.ps1"
+            ) | Convert-Path
+        }
+    )]
     $Extends
 )
 
 ## Self-contained build script - can be invoked directly or via Invoke-Build
 if ($MyInvocation.ScriptName -notlike '*Invoke-Build.ps1') {
-    foreach ($taskDir in @($Tasks)) {
-        $bootstrap = Join-Path $taskDir "_BootStrap.ps1"
-        Write-Information "Check for $bootstrap" -Tag "InvokeBuild"
-        if (Test-Path $bootstrap) {
-            Write-Information "Dotsource $bootstrap" -Tag "InvokeBuild"
-            . $bootstrap
-        }
-    }
+    Write-Information "Bootstrap Build Dependencies" -Tag "InvokeBuild"
+    . (Convert-Path ../*BuildTasks/scripts/Bootstrap.ps1)
 
     Invoke-Build -File $MyInvocation.MyCommand.Path @PSBoundParameters -Result Result
 
@@ -32,4 +29,14 @@ if ($MyInvocation.ScriptName -notlike '*Invoke-Build.ps1') {
     }
     exit 0
 }
+# Define your preferred default build for local dev:
+Add-BuildTask . Get-Version, Tag-Source
 
+# Each build is responsible to define the five core tasks for CI
+# But each base adds opinionated tasks to these variables
+# So it's usually safe to just use these:
+Add-BuildTask Initialize $script:InitializeTasks
+Add-BuildTask Build $script:BuildTasks
+Add-BuildTask Test $script:TestTasks
+Add-BuildTask Publish $script:PublishTasks
+Add-BuildTask Push $script:PushTasks

@@ -4,112 +4,108 @@ Centralized, reusable Invoke-Build task system for .NET monorepo projects at Loa
 
 ## Overview
 
-LD.Platform.BuildTasks provides:
-- **Reusable Invoke-Build tasks** for .NET build, test, publish, and pack operations
-- **Centralized output management** via MSBuild Directory.Build.props
-- **GitVersion integration** for semantic versioning
-- **CI/CD pipeline templates** for Azure DevOps, GitHub Actions, and Harness
-- **Docker and Helm support** for containerized deployments
+BuildTasks provides reusable tasks scripts for Invoke-Build to standardize CI tasks across our various project types.
 
-## Quick Start
+For each project type we aim to provide a common set of tasks used in CI, along with a "CI" task that composes them in a typical workflow, and common tasks for automating chores like updating dependencies and lock files, as well as deployment scripts.
 
-### For Consumer Projects
+- Get-Version: calculate the next version
+- Initialize: restore dependencies
+- Build: compile code or generate outputs
+- Publish: create deployment artifacts
+- Test: run tests and generate reports
+- Push: push artifacts to build and artifact registries
+- Checkpoint: tag the repository with the version
 
-1. **Clone this repository as a sibling** to your project:
+## Quick Starts
+
+
+1. Clone this repository **as a sibling** to your project folder:
    ```powershell
-   cd C:\LDX
-   git clone <repo-url> LD.Platform.BuildTasks
+   git clone https://github.com/loandepot/LD.Platform.BuildTasks BuildTasks
    ```
+2. Follow the new-build instructions for your project type:
+    - [Creating a new dotnet build](./skills/new-build-dotnet/SKILL.md)
 
-2. **Create `build.build.ps1`** in your project root (see templates in `docs/`)
-
-3. **Copy `Directory.Build.props`** template to your project root
-
-4. **Run the build:**
-   ```powershell
-   Invoke-Build
-   ```
-
-### Common Commands
+## Common Commands
 
 ```powershell
-# Full CI build
+# Full default build
 Invoke-Build
 
 # Build only
-Invoke-Build DotNetBuild
+Invoke-Build Build
 
 # Run tests
-Invoke-Build DotNetTest
+Invoke-Build Test
 
-# Publish artifacts
-Invoke-Build DotNetPublish
+# Full CI build (with package publishing, etc)
+Invoke-Build CI
 
-# Create NuGet packages
-Invoke-Build DotNetPack
+# Investigate available tasks:
+Invoke-Build ?
+
+# Verify what will be executed:
+Invoke-Build -whatif
 ```
 
 ## Documentation
 
-### For AI Agents
+Skills are being developed in the `skills/` directory, and both humans and AI agents are recommended to use the `new-build-<framework>/SKILL.md` files as the most up-to-date documentation for getting started.
 
-Comprehensive documentation for AI agents (Cascade, GitHub Copilot, etc.) is available in the `docs/` directory:
-
-- **[docs/AI_AGENT_OVERVIEW.md](docs/AI_AGENT_OVERVIEW.md)** - Architecture and core concepts
-- **[docs/AI_AGENT_TASK_REFERENCE.md](docs/AI_AGENT_TASK_REFERENCE.md)** - Detailed task documentation
-- **[docs/AI_AGENT_TROUBLESHOOTING.md](docs/AI_AGENT_TROUBLESHOOTING.md)** - Common issues and solutions
-- **[docs/AI_AGENT_QUICK_REFERENCE.md](docs/AI_AGENT_QUICK_REFERENCE.md)** - Quick lookup and templates
-
-### For Implementation
-
-- **[BUILD_SYSTEM_IMPLEMENTATION_PROMPT.MD](BUILD_SYSTEM_IMPLEMENTATION_PROMPT.MD)** - Step-by-step guide for refactoring repositories to use this build system
+Additional documentation is available in the `docs/` directory.
 
 ## Repository Structure
 
 ```
 LD.Platform.BuildTasks/
-├── tasks/                          # Reusable Invoke-Build tasks
-│   ├── _BootStrap.ps1             # Dependency installation
-│   ├── _Initialize.ps1            # Build environment setup
-│   ├── DotNetBuild.Task.ps1       # .NET build task
-│   ├── DotNetTest.Task.ps1        # Test execution
-│   ├── DotNetPublish.Task.ps1     # Deployment artifacts
-│   └── [30+ other tasks]
-├── scripts/                        # Utility scripts
-├── docs/                           # AI agent documentation
-├── Directory.Build.props           # Output path template
-├── GitVersion.yml                  # Versioning configuration
-└── BUILD_SYSTEM_IMPLEMENTATION_PROMPT.MD
+├── common/                        # Shared tasks and base build script
+│   ├── base.ps1                   # Base build script (shared initialization)
+│   ├── Get-Version.Task.ps1       # Semantic versioning via GitVersion
+│   ├── Clean-Output.Task.ps1      # Output directory cleanup
+~
+├── dotnet/                        # .NET build tasks
+│   ├── base.ps1                   # DotNet build script (extends common/base.ps1)
+│   ├── Build-DotNet.Task.ps1      # .NET build task
+│   ├── Test-DotNet.Task.ps1       # .NET test task
+~
+├── helm/                          # Helm chart tasks
+│   ├── base.ps1                   # Helm build script (extends common/base.ps1)
+│   ├── Build-Helm.Task.ps1        # Helm build task
+~
+├── powershell/                    # PowerShell tasks (future)
+├── node/                          # Node.js tasks (future)
+├── scripts/                       # Utility scripts
+├── docs/                          # Additional Documentation
+├── skills/                        # AI Agent skills including the templates for new builds
+├── GitVersion.yml                 # Default versioning configuration
+~
+└── README.md                      # This file!
 ```
 
 ## Key Features
 
 ### Centralized Output Management
 
-All build outputs go to a centralized `Output/` directory:
+All build outputs go to a centralized `Output/` directory.
+
+For some project types (.NET, in particular) we put intermediate output (which might be duplicate)
+in per-solution subfolders so we can parallelize this work. Final outputs should go directly in the
+Output folder categorized by how it's being published (nuget, containers, charts, etc).
+
 ```
 Output/
 ├── <SolutionName>/
 │   ├── bin/          # Compiled assemblies
 │   ├── obj/          # Intermediate files
-│   ├── publish/      # Deployment artifacts
-│   ├── nuget/        # NuGet packages
-│   └── version.json  # GitVersion output
+│   └── version.json  # Version output
+├── nuget/            # NuGet packages
+├── publish/          # Deployment artifacts
+├── containers/       # Container image tarballs
 └── testresults/      # Test results
 ```
 
 ### Semantic Versioning
 
-GitVersion integration with TrunkBased workflow:
-- Automatic version increments based on branch and commit messages
-- Support for `semver:` commit trailers (major, minor, patch, none)
-- Version information embedded in assemblies and packages
-
-### Project Classification
-
-Projects are classified using MSBuild properties:
-- `<IsPublishable>True</IsPublishable>` - Web apps, services (creates deployment artifacts)
-- `<IsPackable>True</IsPackable>` - Libraries (creates NuGet packages)
-- `<IsTestProject>True</IsTestProject>` - Test projects
-
-## TODO
+GitVersion is integrated, following our new git-flow workflow:
+- Automatic version increments after each release is tagged and merged
+- Version information embedded in output libraries and packages

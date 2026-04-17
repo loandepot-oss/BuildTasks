@@ -24,24 +24,41 @@ LD.Platform.BuildTasks is a **shared build system library** that provides:
 
 ```
 LD.Platform.BuildTasks/
-├── tasks/                          # Reusable Invoke-Build task definitions
-│   ├── _BootStrap.ps1             # Ensures Invoke-Build and dependencies are installed
-│   ├── _Initialize.ps1            # Initializes build variables and environment
-│   ├── DotNetBuild.Task.ps1       # Compiles .NET projects
-│   ├── DotNetTest.Task.ps1        # Runs unit tests with coverage
-│   ├── DotNetPublish.Task.ps1     # Creates deployment artifacts
-│   ├── DotNetPack.Task.ps1        # Creates NuGet packages
-│   ├── GetVersion.Task.ps1        # Generates semantic versions with GitVersion
-│   └── [30+ other task files]
-├── scripts/                        # Utility scripts
-│   ├── Install-RequiredModule.ps1 # Module dependency management
-│   ├── Install-GithubRelease.ps1  # Downloads tools from GitHub releases
-│   └── PSFormatting.ps1           # PowerShell output formatting
-├── pipeline/                       # CI/CD templates
-│   └── build.yml                  # Azure DevOps pipeline template
-├── Directory.Build.props           # MSBuild centralized output configuration
-├── GitVersion.yml                  # Semantic versioning configuration
-├── RequiredModules.psd1           # PowerShell module dependencies
+├── common/                            # Shared tasks and base build script
+│   ├── base.ps1                      # Base build script (shared initialization)
+│   ├── Get-Version.Task.ps1          # Generates semantic versions with GitVersion
+│   ├── Clean-Output.Task.ps1         # Output directory cleanup
+│   ├── Connect-AzAccount.Task.ps1    # Azure authentication
+│   ├── Connect-AzACR.Task.ps1        # Azure Container Registry auth
+│   ├── Initialize-Git.Task.ps1       # Git user/email setup for CI
+│   ├── Install-BuildDependencies.Task.ps1
+│   ├── Install-GitHubTools.Task.ps1
+│   ├── Install-RequiredModules.Task.ps1
+│   ├── Pack-UniversalPackage.Task.ps1
+│   ├── Push-Docker.Task.ps1
+│   ├── Tag-Source.Task.ps1
+│   └── GitVersion.yml
+├── dotnet/                            # .NET build tasks
+│   ├── base.ps1                      # DotNet build script (extends common/base.ps1)
+│   ├── Build-DotNet.Task.ps1         # Compiles .NET projects
+│   ├── Test-DotNet.Task.ps1          # Runs unit tests with coverage
+│   ├── Publish-DotNet.Task.ps1       # Creates deployment artifacts
+│   ├── Pack-DotNet.Task.ps1          # Creates NuGet packages
+│   └── [5 other .NET tasks]
+├── helm/                              # Helm chart tasks
+│   ├── base.ps1                      # Helm build script (extends common/base.ps1)
+│   └── [5 Helm tasks]
+├── powershell/                        # PowerShell tasks (future)
+├── node/                              # Node.js tasks (future)
+├── scripts/                           # Utility scripts
+│   ├── Install-RequiredModule.ps1    # Module dependency management
+│   ├── Install-GithubRelease.ps1     # Downloads tools from GitHub releases
+│   └── PSFormatting.ps1              # PowerShell output formatting
+├── pipeline/                          # CI/CD templates
+│   └── build.yml                     # Azure DevOps pipeline template
+├── Directory.Build.props              # MSBuild centralized output configuration
+├── GitVersion.yml                     # Semantic versioning configuration
+├── RequiredModules.psd1              # PowerShell module dependencies
 └── BUILD_SYSTEM_IMPLEMENTATION_PROMPT.MD  # Implementation guide for refactoring repos
 
 ```
@@ -54,7 +71,7 @@ Projects reference LD.Platform.BuildTasks as a **sibling repository**:
 C:\LDX\
 ├── LD.Platform.BuildTasks/         # This shared build system
 ├── LD.FeeEngine.API/               # Consumer project
-│   ├── build.build.ps1            # References ../LD.Platform.BuildTasks/tasks
+│   ├── build.build.ps1            # Extends ../LD.Platform.BuildTasks/dotnet/base.ps1
 │   └── Directory.Build.props      # Inherits centralized output paths
 └── LD.JointVenturePlatform.API/   # Another consumer project
     ├── build.build.ps1
@@ -63,11 +80,11 @@ C:\LDX\
 
 ## Build System Workflow
 
-### 1. Bootstrap Phase (`_BootStrap.ps1`)
+### 1. Bootstrap Phase (`scripts/Bootstrap.ps1`)
 
 ```powershell
 # Ensures Invoke-Build and required modules are installed
-. ../LD.Platform.BuildTasks/tasks/_BootStrap.ps1
+. ../LD.Platform.BuildTasks/scripts/Bootstrap.ps1
 ```
 
 **What it does:**
@@ -75,17 +92,18 @@ C:\LDX\
 - Reads `RequiredModules.psd1` and installs dependencies
 - Ensures PowerShell 7+ (Core) is being used
 
-### 2. Initialization Phase (`_Initialize.ps1`)
+### 2. Initialization Phase (`common/base.ps1`)
 
 ```powershell
-# Initializes all build variables and imports tasks
-. ../LD.Platform.BuildTasks/tasks/_Initialize.ps1
+# Initialization is handled by the Extends mechanism — common/base.ps1 sets up
+# build variables and imports tasks automatically when extended
+. ../LD.Platform.BuildTasks/scripts/Initialize.ps1
 ```
 
 **What it does:**
 - Detects build environment (Azure DevOps, GitHub Actions, Harness, Local)
 - Sets up output paths (`$OutputPath`, `$TestResultsRoot`)
-- Configures .NET variables (`$dotnetSolution`, `$dotnetOutputPath`, `$TargetFramework`)
+- Configures .NET variables (`$dotnetSolution`, `$SolutionOutputPath`, `$TargetFramework`)
 - Discovers projects and test projects
 - Imports all `*.Task.ps1` files
 - Defines default task dependencies
@@ -97,8 +115,8 @@ C:\LDX\
 | `$BuildSystem` | Detected CI/CD platform | `"AzureDevOps"`, `"GithubActions"`, `"Harness"`, `"None"` |
 | `$OutputPath` | Root output directory | `C:\LDX\LD.FeeEngine.API\Output` |
 | `$dotnetSolution` | Solution file to build | `C:\LDX\LD.FeeEngine.API\FeeEngine.sln` |
-| `$dotnetSolutionName` | Solution name (no extension) | `"FeeEngine"` |
-| `$dotnetOutputPath` | Solution-specific output | `C:\LDX\LD.FeeEngine.API\Output\FeeEngine` |
+| `$SolutionName` | Solution name (no extension) | `"FeeEngine"` |
+| `$SolutionOutputPath` | Solution-specific output | `C:\LDX\LD.FeeEngine.API\Output\FeeEngine` |
 | `$DotNetPublishRoot` | Published artifacts path | `C:\LDX\LD.FeeEngine.API\Output\FeeEngine\publish` |
 | `$DotNetPackRoot` | NuGet packages path | `C:\LDX\LD.FeeEngine.API\Output\FeeEngine\nuget` |
 | `$TargetFramework` | .NET target framework | `"net8.0"`, `"net9.0"` |
@@ -114,10 +132,10 @@ Tasks are defined using `Add-BuildTask` and executed via `Invoke-Build`:
 Invoke-Build
 
 # Run a specific task
-Invoke-Build DotNetBuild
+Invoke-Build Build-DotNet
 
 # Run multiple tasks
-Invoke-Build DotNetBuild, DotNetTest
+Invoke-Build Build-DotNet, Test-DotNet
 ```
 
 ## Default Task Pipeline (CI Task)
@@ -126,24 +144,24 @@ The `CI` task is the default and runs this sequence:
 
 ```
 CI
-├── Clean (if in CI or -Clean specified)
-├── DotNetRestore
-├── DotNetToolRestore
-├── GetVersion
+├── Clean-Output (if in CI or -Clean specified)
+├── Restore-DotNet
+├── Restore-DotNetTools
+├── Get-Version
 │   ├── InstallGitVersion
-│   └── GitInit
-├── DotNetBuild
-│   ├── DotNetRestore
-│   └── GetVersion
-├── DotNetTest
-│   └── DotNetBuild
-├── DotNetTrx2JUnit
-├── ReportGenerator
-├── DotNetPack
-│   └── DotNetBuild
-├── DotNetPush (only in CI with main/release/hotfix branches)
-└── DotNetPublish
-    └── DotNetBuild
+│   └── Initialize-Git
+├── Build-DotNet
+│   ├── Restore-DotNet
+│   └── Get-Version
+├── Test-DotNet
+│   └── Build-DotNet
+├── Convert-Trx2JUnit
+├── Convert-Coverage
+├── Pack-DotNet
+│   └── Build-DotNet
+├── Push-DotNet (only in CI with main/release/hotfix branches)
+└── Publish-DotNet
+    └── Build-DotNet
 ```
 
 ## Centralized Output Management
@@ -157,16 +175,16 @@ The build system uses MSBuild's `Directory.Build.props` to centralize output pat
 <Project>
   <PropertyGroup>
     <SolutionName Condition="'$(SolutionName)' == ''">shared</SolutionName>
-    
-    <RootOutputPath Condition="'$(LDBUILD_BINARIESDIRECTORY)' == ''">$(MSBuildThisFileDirectory)Output/$(SolutionName)/</RootOutputPath>
-    <RootOutputPath Condition="'$(LDBUILD_BINARIESDIRECTORY)' != ''">$(LDBUILD_BINARIESDIRECTORY)/$(SolutionName)/</RootOutputPath>
-    
+
+    <RootOutputPath Condition="'$(LDBUILD_OUTPUT_ROOT)' == ''">$(MSBuildThisFileDirectory)Output/$(SolutionName)/</RootOutputPath>
+    <RootOutputPath Condition="'$(LDBUILD_OUTPUT_ROOT)' != ''">$(LDBUILD_OUTPUT_ROOT)/$(SolutionName)/</RootOutputPath>
+
     <BaseOutputPath>$(RootOutputPath)bin/$(MSBuildProjectName)</BaseOutputPath>
     <BaseIntermediateOutputPath>$(RootOutputPath)obj/$(MSBuildProjectName)</BaseIntermediateOutputPath>
     <PublishDir>$(RootOutputPath)publish/$(MSBuildProjectName)</PublishDir>
-    
+
     <RuntimeIdentifier Condition="'$(LDBUILD_TARGET_RUNTIME)' != ''">$(LDBUILD_TARGET_RUNTIME)</RuntimeIdentifier>
-    
+
     <IsPackable>False</IsPackable>
     <IsPublishable>False</IsPublishable>
   </PropertyGroup>
@@ -176,9 +194,9 @@ The build system uses MSBuild's `Directory.Build.props` to centralize output pat
 **Subdirectory `Directory.Build.props` (imports parent):**
 ```xml
 <Project>
-  <Import Project="$([MSBuild]::GetPathOfFileAbove('Directory.Build.props', '$(MSBuildThisFileDirectory)../'))" 
+  <Import Project="$([MSBuild]::GetPathOfFileAbove('Directory.Build.props', '$(MSBuildThisFileDirectory)../'))"
           Condition="'' != $([MSBuild]::GetPathOfFileAbove('Directory.Build.props', '$(MSBuildThisFileDirectory)../'))" />
-  
+
   <!-- Subdirectory-specific properties -->
   <PropertyGroup>
     <Nullable>enable</Nullable>
@@ -269,7 +287,7 @@ Projects are classified using MSBuild properties:
 ```
 
 **What happens:**
-- `DotNetPublish` task creates deployment artifacts in `Output/<Solution>/publish/<ProjectName>/`
+- `Publish-DotNet` task creates deployment artifacts in `Output/<Solution>/publish/<ProjectName>/`
 - Dockerfile is copied to publish directory
 - Runtime dependencies are included
 
@@ -288,7 +306,7 @@ Projects are classified using MSBuild properties:
 ```
 
 **What happens:**
-- `DotNetPack` task creates NuGet package in `Output/<Solution>/nuget/`
+- `Pack-DotNet` task creates NuGet package in `Output/<Solution>/nuget/`
 - Version from GitVersion is applied
 - Package metadata is included
 
@@ -307,7 +325,7 @@ Projects are classified using MSBuild properties:
 ```
 
 **What happens:**
-- `DotNetTest` task runs tests
+- `Test-DotNet` task runs tests
 - Test results written to `Output/testresults/`
 - Code coverage collected if `$CollectCoverage` is set
 
@@ -341,7 +359,7 @@ $script:BuildSystem = if (Test-Path Env:HARNESS_STAGE_ID) {
 
 **CI-Specific Behaviors:**
 - `$PushEnabled` is `true` only in CI on `main`, `release/*`, or `hotfix/*` branches
-- `Clean` task runs automatically in CI
+- `Clean-Output` task runs automatically in CI
 - Diagnostic logging enabled if `$ENV:AGENT_DIAGNOSTIC` or `$ENV:SYSTEM_DEBUG` is `True`
 
 ## Common Task Patterns
@@ -351,7 +369,7 @@ $script:BuildSystem = if (Test-Path Env:HARNESS_STAGE_ID) {
 Tasks use `Inputs` and `Outputs` for incremental builds:
 
 ```powershell
-Add-BuildTask DotNetBuild @{
+Add-BuildTask Build-DotNet @{
     Inputs  = {
         # Source files that trigger rebuild
         $Projects = $dotnetProjects | ForEach-Object { Join-Path (Split-Path $dotnetSolution) $_ }
@@ -364,11 +382,11 @@ Add-BuildTask DotNetBuild @{
         # Output files that indicate build is complete
         foreach ($Proj in $Projects) {
             $ProjectName = [IO.Path]::GetFileNameWithoutExtension($Proj)
-            $DllPath = Join-Path $script:dotnetOutputPath "bin/$ProjectName/$script:Configuration/$script:TargetFramework/$script:TargetRuntime/$ProjectName.dll"
+            $DllPath = Join-Path $script:SolutionOutputPath "bin/$ProjectName/$script:Configuration/$script:TargetFramework/$script:TargetRuntime/$ProjectName.dll"
             $DllPath
         }
     }
-    Jobs = "DotNetRestore", "GetVersion", {
+    Jobs = "Restore-DotNet", "Get-Version", {
         dotnet build $dotnetSolution --no-restore @options
     }
 }
@@ -383,7 +401,7 @@ Add-BuildTask DotNetBuild @{
 Tasks can be conditionally enabled:
 
 ```powershell
-Add-BuildTask DotNetBuild @{
+Add-BuildTask Build-DotNet @{
     If = $dotnetSolution  # Only run if $dotnetSolution is set
     Jobs = { ... }
 }
@@ -394,8 +412,8 @@ Add-BuildTask DotNetBuild @{
 Tasks declare dependencies via `Jobs`:
 
 ```powershell
-Add-BuildTask DotNetTest @{
-    Jobs = "DotNetBuild", {  # Run DotNetBuild first, then this script block
+Add-BuildTask Test-DotNet @{
+    Jobs = "Build-DotNet", {  # Run Build-DotNet first, then this script block
         dotnet test $dotnetSolution --no-build
     }
 }
@@ -407,13 +425,14 @@ Add-BuildTask DotNetTest @{
 
 | File | Purpose |
 |------|---------|
-| `tasks/_BootStrap.ps1` | Installs Invoke-Build and dependencies |
-| `tasks/_Initialize.ps1` | Sets up build environment and variables |
-| `tasks/DotNetBuild.Task.ps1` | Compiles .NET projects |
-| `tasks/DotNetTest.Task.ps1` | Runs unit tests |
-| `tasks/DotNetPublish.Task.ps1` | Creates deployment artifacts |
-| `tasks/DotNetPack.Task.ps1` | Creates NuGet packages |
-| `tasks/GetVersion.Task.ps1` | Generates semantic versions |
+| `common/base.ps1` | Base build script — shared initialization, environment detection, task imports |
+| `dotnet/base.ps1` | DotNet build script — extends common/base.ps1 with .NET support |
+| `helm/base.ps1` | Helm build script — extends common/base.ps1 with Helm chart support |
+| `dotnet/Build-DotNet.Task.ps1` | Compiles .NET projects |
+| `dotnet/Test-DotNet.Task.ps1` | Runs unit tests |
+| `dotnet/Publish-DotNet.Task.ps1` | Creates deployment artifacts |
+| `dotnet/Pack-DotNet.Task.ps1` | Creates NuGet packages |
+| `common/Get-Version.Task.ps1` | Generates semantic versions |
 | `Directory.Build.props` | Centralized output path configuration |
 | `GitVersion.yml` | Semantic versioning rules |
 | `BUILD_SYSTEM_IMPLEMENTATION_PROMPT.MD` | Step-by-step implementation guide |
@@ -439,7 +458,7 @@ LD.Platform.BuildTasks is **NOT** a NuGet package or submodule. It's a **sibling
 C:\LDX\
 ├── LD.Platform.BuildTasks/    # Shared build system
 └── MyProject/                  # Consumer project
-    └── build.build.ps1         # References ../LD.Platform.BuildTasks/tasks
+    └── build.build.ps1         # Extends ../LD.Platform.BuildTasks/dotnet/base.ps1
 ```
 
 ### 2. Monorepo Solution Structure

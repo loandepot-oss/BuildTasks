@@ -37,7 +37,7 @@ This directory contains comprehensive documentation designed for AI agents (like
 **Key Topics:**
 - Core tasks (CI, Build, Test, Publish, Pack)
 - .NET build tasks
-- Versioning tasks (GetVersion, GitVersion)
+- Versioning tasks (Get-Version, GitVersion)
 - Docker tasks
 - Test reporting tasks
 - SonarQube tasks
@@ -169,16 +169,16 @@ Invoke-Build
 Invoke-Build Build, Test
 
 # Publish artifacts
-Invoke-Build DotNetPublish
+Invoke-Build Publish-DotNet
 
 # Get version
-Invoke-Build GetVersion
+Invoke-Build Get-Version
 
 # List tasks
 Invoke-Build ?
 
 # Task details
-Invoke-Build ?? DotNetBuild
+Invoke-Build ?? Build-DotNet
 ```
 
 ## Quick Troubleshooting
@@ -266,7 +266,7 @@ For AI systems that support persistent memories or skills, create memories for:
 
 1. **Repository location:** `C:\LDX\LD.Platform.BuildTasks\`
 2. **Sibling repository pattern:** Not a NuGet package, cloned alongside consumer projects
-3. **Key files:** `tasks/_Initialize.ps1`, `Directory.Build.props`, `GitVersion.yml`
+3. **Key files:** `scripts/Initialize.ps1`, `Directory.Build.props`, `GitVersion.yml`
 4. **Common issues:** TargetFramework mismatch, SpecRun path handling, package downgrades
 5. **Implementation guide:** `BUILD_SYSTEM_IMPLEMENTATION_PROMPT.MD`
 
