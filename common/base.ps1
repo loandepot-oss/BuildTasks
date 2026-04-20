@@ -160,7 +160,7 @@ Enter-Build {
     # }
     [hashtable]$Script:GHTools = @{} + ($Script:GHTools ?? @{})
 
-    $script:UniversalPackageRoot ??= Join-Path $script:OutputPath universal
+    $script:UniversalPackageRoot ??= Join-Path $script:OutputPath packages
 
     # Allow a -Clean switch to add the "Clean-Output" task on the front
     if ($Clean -and -not ($BuildTask -eq "Clean-Output")) {
