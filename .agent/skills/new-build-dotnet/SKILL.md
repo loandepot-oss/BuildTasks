@@ -5,7 +5,7 @@ description: configuring dotnet projects for build and creating a new build scri
 
 ## Requirements
 
-1. You must have the .NET 10 SDK or higher installed. The projects may reference older SDKs like .NET 8, but you must have 10 available.
+1. Minimum required SDK: .NET 10 (or higher). Projects may target older frameworks (for example, .NET 8), but your installed SDK must be 10+.
 2. All projects must be using SDK-style projects
 
 ## Reference
