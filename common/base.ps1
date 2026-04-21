@@ -181,7 +181,7 @@ Enter-Build {
 }
 
 # Our common task definitions
-$script:InitializeTasks = "Install-RequiredModules", "Install-GitHubTools", "Restore-DotNetTools", "Get-Version"
+$script:InitializeTasks = "Install-PowerShellModule", "Install-FromGitHub", "Install-DotNetTool", "Get-Version"
 $script:BuildTasks = @()
 $script:PublishTasks = @()
 $script:TestTasks = @()
@@ -195,7 +195,6 @@ Add-BuildTask CI @(
         # Run the Clean-Output task before the rest of the build tasks
         "Clean-Output"
     }
-    "Get-Version"
     "Initialize"
     "Build"
     "Test"

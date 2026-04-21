@@ -1,1 +1,1 @@
-Add-BuildTask Install-BuildDependencies Install-RequiredModules
+Add-BuildTask Install-BuildDependencies Install-PowerShellModule, Install-DotNetTool, Install-FromGitHub
