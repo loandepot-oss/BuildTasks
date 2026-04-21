@@ -181,21 +181,25 @@ Enter-Build {
 }
 
 # Our common task definitions
-# Note that we run *all* of the Install tasks via the alias which must be kept up to date
-$script:InitializeTasks = "Install-All", "Get-Version"
+$script:InitializeTasks = @(
+    # In CI pipelines (or if you specify $Clean)
+    if ($BuildSystem -ne "None" -or $Script:Clean) {
+        # Run the Clean-Output task before the rest of the build tasks
+        "Clean-Output"
+    }
+    # Note that we run *all* of the Install tasks via the alias which must be kept up to date
+    "Install-All"
+    "Get-Version"
+)
 $script:BuildTasks = @()
 $script:PublishTasks = @()
 $script:TestTasks = @()
 $script:PushTasks = @("Push-Docker")
 $script:CheckpointTasks = @("Tag-Source")
 
+
 # Initially define the CI task as Get-Version...Tag-Source using virtual task names
 Add-BuildTask CI @(
-    # In CI pipelines (or if you specify $Clean)
-    if ($BuildSystem -ne "None" -or $Script:Clean) {
-        # Run the Clean-Output task before the rest of the build tasks
-        "Clean-Output"
-    }
     "Initialize"
     "Build"
     "Test"
