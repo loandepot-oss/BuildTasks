@@ -53,8 +53,8 @@ Invoke-Build Build, Test
 # Run tests
 Invoke-Build Test-DotNet
 
-# Run tests with coverage
-Invoke-Build Test-DotNet -CollectCoverage
+# Run tests without coverage
+Invoke-Build Test-DotNet -SkipCoverage
 
 # Generate coverage report
 Invoke-Build Convert-Coverage
@@ -301,7 +301,7 @@ Output/
 CI
 ├── Clean-Output (if in CI or -Clean specified)
 ├── Restore-DotNet
-├── Restore-DotNetTools
+├── Install-DotNetTool
 ├── Get-Version
 │   ├── InstallGitVersion
 │   └── Initialize-Git

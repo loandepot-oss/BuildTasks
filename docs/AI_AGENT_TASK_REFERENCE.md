@@ -41,7 +41,7 @@ Invoke-Build Test-DotNet
 CI
 ├── Clean-Output (if $BuildSystem != "None" or $Clean)
 ├── Restore-DotNet
-├── Restore-DotNetTools
+├── Install-DotNetTool
 ├── Get-Version
 ├── Build-DotNet
 ├── Test-DotNet
@@ -166,13 +166,13 @@ Invoke-Build Build-DotNet
 dotnet test $dotnetSolution --no-build -logger trx -results-directory $TestResultsRoot -configuration $Configuration
 ```
 
-**With coverage** (if `$CollectCoverage` is true):
+**With coverage** (if `$SkipCoverage` is not true):
 ```powershell
 dotnet coverage collect "dotnet test $dotnetSolution --no-build ..." --output "$TestResultsRoot/coverage/$Name.xml" --output-format xml
 ```
 
 **Coverage is enabled when:**
-- `$CollectCoverage` switch is set
+- `$SkipCoverage` switch is not set
 - `$SonarProjectKey` is set (SonarQube requires coverage)
 
 **When to use:**
@@ -183,7 +183,6 @@ dotnet coverage collect "dotnet test $dotnetSolution --no-build ..." --output "$
 **Example:**
 ```powershell
 Invoke-Build Test-DotNet
-Invoke-Build Test-DotNet -CollectCoverage
 ```
 
 ---
@@ -349,9 +348,9 @@ Invoke-Build Clean-DotNet
 
 ---
 
-### Restore-DotNetTools
+### Install-DotNetTool
 
-**File:** `dotnet/Restore-DotNetTools.Task.ps1`
+**File:** `dotnet/Install-DotNetTool.Task.ps1`
 
 **Purpose:** Restores .NET local tools from `dotnet-tools.json`
 
@@ -376,7 +375,7 @@ dotnet tool restore
 
 **Example:**
 ```powershell
-Invoke-Build Restore-DotNetTools
+Invoke-Build Install-DotNetTool
 ```
 
 ---
@@ -565,7 +564,7 @@ reportgenerator -reports:"$TestResultsRoot/coverage/*.xml" -targetdir:"$TestResu
 
 **Example:**
 ```powershell
-Invoke-Build Test-DotNet -CollectCoverage
+Invoke-Build Test-DotNet
 Invoke-Build Convert-Coverage
 ```
 
@@ -673,7 +672,7 @@ helm push $ChartPackage oci://$ACRName.azurecr.io/helm
 
 **Purpose:** Validates Helm chart with kubeconform
 
-**Dependencies:** `Install-GitHubTools`
+**Dependencies:** `Install-FromGitHub`
 
 **What it does:**
 ```powershell
@@ -714,9 +713,9 @@ Invoke-Build Clean-Output
 
 ---
 
-### Install-BuildDependencies
+### Install-All
 
-**File:** `common/Install-BuildDependencies.Task.ps1`
+**File:** `common/Install-All.Task.ps1`
 
 **Purpose:** Installs required build tools
 
