@@ -1,20 +1,14 @@
 <#
 .SYNOPSIS
-    PowerShell module build script — extends always.ps1 with PowerShell module build support.
+    PowerShell module build script -- extends common base with PowerShell module build support.
 .DESCRIPTION
-    Extends always.ps1 to provide PowerShell module compilation (via ModuleBuilder), Pester 5
-    test execution, PSScriptAnalyzer analysis, and PS repository publishing. Each
-    module.build.ps1 extends this script via $Extends.
+    Extends common base to provide PowerShell module build, test, analysis, and publishing.
 .EXAMPLE
     Invoke-Build
-.NOTES
-    Use $Extends in your module.build.ps1 to point to this file:
-        [ValidateScript({ "../../LD.Platform.BuildTasks/buildscripts/powershell.ps1" })]
-        $Extends,
 #>
 [CmdletBinding()]
 param(
-    [ValidateScript({"always.ps1"})]
+    [ValidateScript({ "../common/base.ps1" })]
     $Extends,
 
     # Name of the PowerShell module (defaults to the directory/project name)
@@ -52,11 +46,11 @@ Enter-Build {
     if (-not $script:PSRepository) { $script:PSRepository = "DevOpsPowerShell" }
 
     $script:PowerShellModulePublishUri = Get-Content Variable:PowerShellModulePublishUri,
-                                                      Env:POWERSHELLMODULEPUBLISHURI -ErrorAction Ignore |
+    Env:POWERSHELLMODULEPUBLISHURI -ErrorAction Ignore |
         Select-Object -First 1
 
     $script:PowerShellModulePublishKey = Get-Content Variable:PowerShellModulePublishKey,
-                                                      Env:POWERSHELLMODULEPUBLISHKEY -ErrorAction Ignore |
+    Env:POWERSHELLMODULEPUBLISHKEY -ErrorAction Ignore |
         Select-Object -First 1
 
     # Default ModuleName to the project folder name
@@ -64,29 +58,17 @@ Enter-Build {
         $script:ModuleName = Split-Path $BuildRoot -Leaf
     }
 
-    # Discover whether the module has already been built in OutputPath
-    $Module = Get-ChildItem -Path $script:OutputPath -Recurse -Filter "$script:ModuleName.psd1" -ErrorAction Ignore |
-        Where-Object { $_.Name -notlike '*.requires.psd1' } |
-        Sort-Object LastWriteTime -Descending |
-        Select-Object -First 1
-
-    if ($Module) {
-        $script:ManifestPath = $Module.FullName
-        $script:ModuleBase   = $Module.DirectoryName
-    } else {
-        Write-Warning "  Module output not found. BuildModule will run before ImportModule, TestModule, AnalyzeModule, and PublishModule."
-        Add-BuildTask BuildModuleRequired -Jobs BuildModule -Before ImportModule, TestModule, AnalyzeModule, PublishModule
-    }
+    $script:ModuleOutputPath = Join-Path $script:OutputPath $script:ModuleName
+    $script:ManifestPath = Join-Path $script:ModuleOutputPath "$script:ModuleName.psd1"
+    $script:ModuleTestResultsRoot = Join-Path $Script:TestResultsRoot $script:ModuleName
+    New-Item -Type Directory -Path $script:ModuleTestResultsRoot -Force | Out-Null
 
     Write-Information "$($PSStyle.Foreground.BrightBlue)  ModuleName   [$script:ModuleName]$($PSStyle.Reset)"
-    Write-Information "$($PSStyle.Foreground.BrightBlue)  ManifestPath [$script:ManifestPath]$($PSStyle.Reset)"
-    Write-Information "$($PSStyle.Foreground.BrightBlue)  ModuleBase   [$script:ModuleBase]$($PSStyle.Reset)"
+    Write-Information "$($PSStyle.Foreground.BrightBlue)  ModuleOutputPath   [$script:ModuleOutputPath]$($PSStyle.Reset)"
 
-    $script:SourcePath ??= Join-Path $BuildRoot src
+    $script:SourcePath ??= (Join-Path $BuildRoot src), (Join-Path $BuildRoot $script:ModuleName) | Convert-Path -ErrorAction Ignore | Select-Object -First 1
 
     Write-Information "$($PSStyle.Foreground.BrightBlue)  PSRepository [$script:PSRepository]$($PSStyle.Reset)"
-
-    $script:PesterFilter ??= $PesterFilter
 
     # Register PSRepository if a publish URI is provided and it isn't already registered correctly
     if ($script:PowerShellModulePublishUri -and $script:PSRepository) {
@@ -101,16 +83,23 @@ Enter-Build {
     }
 }
 
-## Aggregate tasks
+# Add the dotnet tasks to the common tasks
+$script:InitializeTasks = @(
+    # In CI pipelines (or if you specify $Clean)
+    if ($BuildSystem -ne "None" -or $Script:Clean) {
+        # Run the Clean-Output task before the rest of the build tasks
+        "Clean-Output"
+    }
+) + $InitializeTasks
 
-Add-BuildTask Build @(
-    if ($script:BuildSystem -ne "None" -or $Clean) { "Clean" }
-    "InstallBuildDependencies"
-    "DotNetToolRestore"
-    "GetVersion"
-    "BuildModule"
-)
+$script:BuildTasks += @("Build-Module")
+# TODO: Need to separate package & push
+$script:PublishTasks += @()
+$script:TestTasks += @("Import-Module", "Test-PowerShell")
+$script:PushTasks += @("Publish-Module")
+$script:CheckpointTasks += @()
 
-Add-BuildTask Test    Build, AnalyzeModule, TestModule
-Add-BuildTask Publish Test, TagSource, PublishModule
-Add-BuildTask CI      Publish
+foreach ($taskfile in Get-ChildItem -Path $PSScriptRoot -Filter *.Task.ps1) {
+    # Write-Information "$($PSStyle.Foreground.BrightBlue)    $($taskfile.FullName)$($PSStyle.Reset)"
+    . $taskfile.FullName
+}

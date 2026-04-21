@@ -1,4 +1,4 @@
-Add-BuildTask ImportModule {
+Add-BuildTask Import-Module {
     # Always re-import the module -- don't try to guess if it's been changed
     if (-not (Test-Path $script:ManifestPath)) {
         throw "Could not find ManifestPath '$script:ManifestPath'"

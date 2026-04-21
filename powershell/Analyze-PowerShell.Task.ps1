@@ -6,18 +6,21 @@ Add-BuildTask AnalyzeModule @{
             "$script:OutputPath${/}results.sarif"
         }
     }
-    Inputs = {
-        Get-ChildItem $ModuleBase -Recurse -File
+    Inputs  = {
+        # Build Output
+        Get-ChildItem $ModuleOutputPath -Recurse -File
+        # Test Source
         $Tests = Join-Path $BuildRoot [Tt]ests | Resolve-Path
         Get-ChildItem $Tests -Recurse -File -Filter *.tests.ps1
     }
-    Jobs = "BuildModule", {
+    Jobs    = {
         $ScriptAnalyzer = @{
             IncludeDefaultRules = $true
-            Path                = $ManifestPath -replace "d1$","*1"
-            Settings            = Get-Item "$BuildRoot/PSScriptAnalyzerSettings.psd1",
-                                            "$BuildRoot/../PSScriptAnalyzerSettings.psd1" -ErrorAction SilentlyContinue |
-                                    Select-Object -First 1 -ExpandProperty FullName
+            Path                = Get-ChildItem $ModuleOutputPath -Recurse -File -Filter *.ps*1
+            Settings            = Get-Item -ErrorAction SilentlyContinue @(
+                "$BuildRoot/PSScriptAnalyzerSettings.psd1",
+                "$BuildTasksRoot/PSScriptAnalyzerSettings.psd1"
+            ) | Select-Object -First 1 -ExpandProperty FullName
         }
 
         "Analyzing $($ScriptAnalyzer.Path)..."
@@ -26,7 +29,7 @@ Add-BuildTask AnalyzeModule @{
             Write-Verbose "Converting ScriptAnalyzer results to SARIF..."
             $results | ConvertToSARIF\ConvertTo-SARIF -FilePath "$script:OutputPath/results.sarif"
         } else {
-            Write-Warning "ConvertToSARIF module not found. Sarif results will not be generated. Please add ConvertToSARIF to your RequiredModules.psd1 file."
+            Write-Warning "ConvertToSARIF module not found. Sarif results will not be generated. Please add ConvertToSARIF to your build.requires.psd1 file."
         }
 
         if ($results) {

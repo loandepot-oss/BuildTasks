@@ -58,7 +58,7 @@ Add-BuildTask MonoRepoGitVersion @{
     Output = {
         $script:MonoRepoChangedProjects.Path | Join-Path -ChildPath version.json
     }
-    Jobs   = "DotNetToolRestore", {
+    Jobs   = "Install-DotNetTool", {
 
         # Configure git identity so that `git commit --amend` can succeed on CI agents
         # that have no global git identity configured (e.g. ephemeral Linux build agents).
