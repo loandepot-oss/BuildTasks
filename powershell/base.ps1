@@ -35,7 +35,7 @@ if ($BuildRoots.Count -gt 1) {
     $BuildRoot = $BuildRoots[-1]
 }
 
-# Assign params to script scope early — task If conditions evaluate at definition time
+# Assign params to script scope early -- task If conditions evaluate at definition time
 $script:ModuleName ??= $ModuleName
 $script:PSRepository ??= $PSRepository
 
@@ -46,11 +46,11 @@ Enter-Build {
     if (-not $script:PSRepository) { $script:PSRepository = "DevOpsPowerShell" }
 
     $script:PowerShellModulePublishUri = Get-Content Variable:PowerShellModulePublishUri,
-    Env:POWERSHELLMODULEPUBLISHURI -ErrorAction Ignore |
+    Env:LDBUILD_PS_PUBLISH_URI -ErrorAction Ignore |
         Select-Object -First 1
 
     $script:PowerShellModulePublishKey = Get-Content Variable:PowerShellModulePublishKey,
-    Env:POWERSHELLMODULEPUBLISHKEY -ErrorAction Ignore |
+    Env:LDBUILD_PS_PUBLISH_KEY -ErrorAction Ignore |
         Select-Object -First 1
 
     # Default ModuleName to the project folder name
@@ -63,12 +63,12 @@ Enter-Build {
     $script:ModuleTestResultsRoot = Join-Path $Script:TestResultsRoot $script:ModuleName
     New-Item -Type Directory -Path $script:ModuleTestResultsRoot -Force | Out-Null
 
-    Write-Information "$($PSStyle.Foreground.BrightBlue)  ModuleName   [$script:ModuleName]$($PSStyle.Reset)"
-    Write-Information "$($PSStyle.Foreground.BrightBlue)  ModuleOutputPath   [$script:ModuleOutputPath]$($PSStyle.Reset)"
+    Write-Build Cyan "  ModuleName   [$script:ModuleName]"
+    Write-Build Cyan "  ModuleOutputPath   [$script:ModuleOutputPath]"
 
     $script:SourcePath ??= (Join-Path $BuildRoot src), (Join-Path $BuildRoot $script:ModuleName) | Convert-Path -ErrorAction Ignore | Select-Object -First 1
 
-    Write-Information "$($PSStyle.Foreground.BrightBlue)  PSRepository [$script:PSRepository]$($PSStyle.Reset)"
+    Write-Build Cyan "  PSRepository [$script:PSRepository]"
 
     # Register PSRepository if a publish URI is provided and it isn't already registered correctly
     if ($script:PowerShellModulePublishUri -and $script:PSRepository) {
@@ -95,7 +95,7 @@ $script:InitializeTasks = @(
 $script:BuildTasks += @("Build-Module")
 # TODO: Need to separate package & push
 $script:PublishTasks += @()
-$script:TestTasks += @("Import-Module", "Test-PowerShell")
+$script:TestTasks += @("Import-Module", "Test-PowerShell", "Test-PowerShellSyntax")
 $script:PushTasks += @("Publish-Module")
 $script:CheckpointTasks += @()
 

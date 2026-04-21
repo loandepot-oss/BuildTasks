@@ -1,4 +1,4 @@
-Add-BuildTask AnalyzeModule @{
+Add-BuildTask Test-PowerShellSyntax @{
     Outputs = {
         if ($Clean) {
             $BuildRoot # guaranteed to be old
@@ -16,15 +16,17 @@ Add-BuildTask AnalyzeModule @{
     Jobs    = {
         $ScriptAnalyzer = @{
             IncludeDefaultRules = $true
-            Path                = Get-ChildItem $ModuleOutputPath -Recurse -File -Filter *.ps*1
             Settings            = Get-Item -ErrorAction SilentlyContinue @(
                 "$BuildRoot/PSScriptAnalyzerSettings.psd1",
+                # This is a little bit of a weird hack for monorepo structure
+                "$BuildRoot/../PSScriptAnalyzerSettings.psd1",
                 "$BuildTasksRoot/PSScriptAnalyzerSettings.psd1"
             ) | Select-Object -First 1 -ExpandProperty FullName
         }
+        $Files = Get-ChildItem $ModuleOutputPath -Recurse -File -Filter *.ps*1
 
-        "Analyzing $($ScriptAnalyzer.Path)..."
-        $results = Invoke-ScriptAnalyzer @ScriptAnalyzer
+        "Analyzing $($Files -join "`n          ")"
+        $results = $Files | Invoke-ScriptAnalyzer @ScriptAnalyzer
         if (Get-Module ConvertToSARIF -List) {
             Write-Verbose "Converting ScriptAnalyzer results to SARIF..."
             $results | ConvertToSARIF\ConvertTo-SARIF -FilePath "$script:OutputPath/results.sarif"
