@@ -534,10 +534,10 @@ Because task `If` conditions are evaluated **at task definition time** (during l
 └─────────────────────────────────────────────────────────────────────┘
 
 # WRONG -- evaluates to $null during loading, task always skips:
-Add-BuildTask Install-GitHubTools @{ If = $script:GHTools.Count -gt 0 }
+Add-BuildTask Install-FromGitHub @{ If = $script:GHTools.Count -gt 0 }
 
 # RIGHT -- deferred to runtime, evaluates after Enter-Build sets $GHTools:
-Add-BuildTask Install-GitHubTools @{ If = { $script:GHTools.Count -gt 0 } }
+Add-BuildTask Install-FromGitHub @{ If = { $script:GHTools.Count -gt 0 } }
 ```
 
 ### What Goes Where -- Decision Guide

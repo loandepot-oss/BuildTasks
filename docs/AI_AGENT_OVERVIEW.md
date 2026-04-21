@@ -31,9 +31,9 @@ LD.Platform.BuildTasks/
 │   ├── Connect-AzAccount.Task.ps1    # Azure authentication
 │   ├── Connect-AzACR.Task.ps1        # Azure Container Registry auth
 │   ├── Initialize-Git.Task.ps1       # Git user/email setup for CI
-│   ├── Install-BuildDependencies.Task.ps1
-│   ├── Install-GitHubTools.Task.ps1
-│   ├── Install-RequiredModules.Task.ps1
+│   ├── Install-All.Task.ps1
+│   ├── Install-FromGitHub.Task.ps1
+│   ├── Install-PowerShellModule.Task.ps1
 │   ├── Pack-UniversalPackage.Task.ps1
 │   ├── Push-Docker.Task.ps1
 │   ├── Tag-Source.Task.ps1
@@ -146,7 +146,7 @@ The `CI` task is the default and runs this sequence:
 CI
 ├── Clean-Output (if in CI or -Clean specified)
 ├── Restore-DotNet
-├── Restore-DotNetTools
+├── Install-DotNetTool
 ├── Get-Version
 │   ├── InstallGitVersion
 │   └── Initialize-Git

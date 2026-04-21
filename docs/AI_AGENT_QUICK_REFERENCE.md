@@ -301,7 +301,7 @@ Output/
 CI
 ├── Clean-Output (if in CI or -Clean specified)
 ├── Restore-DotNet
-├── Restore-DotNetTools
+├── Install-DotNetTool
 ├── Get-Version
 │   ├── InstallGitVersion
 │   └── Initialize-Git

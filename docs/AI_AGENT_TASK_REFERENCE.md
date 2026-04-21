@@ -41,7 +41,7 @@ Invoke-Build Test-DotNet
 CI
 ├── Clean-Output (if $BuildSystem != "None" or $Clean)
 ├── Restore-DotNet
-├── Restore-DotNetTools
+├── Install-DotNetTool
 ├── Get-Version
 ├── Build-DotNet
 ├── Test-DotNet
@@ -348,9 +348,9 @@ Invoke-Build Clean-DotNet
 
 ---
 
-### Restore-DotNetTools
+### Install-DotNetTool
 
-**File:** `dotnet/Restore-DotNetTools.Task.ps1`
+**File:** `dotnet/Install-DotNetTool.Task.ps1`
 
 **Purpose:** Restores .NET local tools from `dotnet-tools.json`
 
@@ -375,7 +375,7 @@ dotnet tool restore
 
 **Example:**
 ```powershell
-Invoke-Build Restore-DotNetTools
+Invoke-Build Install-DotNetTool
 ```
 
 ---
@@ -672,7 +672,7 @@ helm push $ChartPackage oci://$ACRName.azurecr.io/helm
 
 **Purpose:** Validates Helm chart with kubeconform
 
-**Dependencies:** `Install-GitHubTools`
+**Dependencies:** `Install-FromGitHub`
 
 **What it does:**
 ```powershell
@@ -713,9 +713,9 @@ Invoke-Build Clean-Output
 
 ---
 
-### Install-BuildDependencies
+### Install-All
 
-**File:** `common/Install-BuildDependencies.Task.ps1`
+**File:** `common/Install-All.Task.ps1`
 
 **Purpose:** Installs required build tools
 

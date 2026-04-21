@@ -1,10 +1,8 @@
 <#
 .SYNOPSIS
-    DotNet build script -- extends always.ps1 with .NET build support.
+    DotNet build script -- extends common base with .NET build support.
 .EXAMPLE
     Invoke-Build
-.NOTES
-    0.6.0 - Split from build.example.ps1
 #>
 [CmdletBinding()]
 param(

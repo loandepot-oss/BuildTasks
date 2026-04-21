@@ -181,7 +181,8 @@ Enter-Build {
 }
 
 # Our common task definitions
-$script:InitializeTasks = "Install-PowerShellModule", "Install-FromGitHub", "Install-DotNetTool", "Get-Version"
+# Note that we run *all* of the Install tasks via the alias which must be kept up to date
+$script:InitializeTasks = "Install-All", "Get-Version"
 $script:BuildTasks = @()
 $script:PublishTasks = @()
 $script:TestTasks = @()
